@@ -2,7 +2,6 @@
 Contributors:      10up, helen, welcher, fabiankaegy, dinhtungdu, jeffpaul
 Tags:              apple maps, map block, block
 Requires at least: 6.9
-Requires PHP:      8.2
 Tested up to:      7.1
 Stable tag:        1.1.6
 License:           GPL-2.0-or-later
