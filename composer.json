@@ -13,12 +13,13 @@
     }
   ],
   "require": {
+    "php": ">=8.2",
     "10up/wp-compat-validation-tool": "dev-trunk"
   },
   "scripts": {
     "lint": "./vendor/bin/phpcs",
     "lint-fix": "./vendor/bin/phpcbf --extensions=php .",
-    "phpcs:compat": "vendor/bin/phpcs maps-block-apple.php includes/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 7.4-",
+    "phpcs:compat": "vendor/bin/phpcs maps-block-apple.php includes/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-",
     "post-install-cmd": [
       "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
     ],
