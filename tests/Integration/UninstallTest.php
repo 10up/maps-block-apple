@@ -22,6 +22,7 @@ class UninstallTest extends WP_UnitTestCase {
 	 */
 	public function test_uninstall_removes_the_saved_credentials(): void {
 		update_option( 'maps_block_apple', self::valid_credentials() );
+		update_option( 'maps_block_apple_token', 'header.claims.signature' );
 		$this->assertNotEmpty( get_option( 'maps_block_apple' ) );
 
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -32,5 +33,6 @@ class UninstallTest extends WP_UnitTestCase {
 
 		// Passing a default skips the registered setting's default, so false means no row.
 		$this->assertFalse( get_option( 'maps_block_apple', false ) );
+		$this->assertFalse( get_option( 'maps_block_apple_token', false ) );
 	}
 }

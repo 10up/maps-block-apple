@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "tenup/maps-block-apple-marker",
+	"title": "Map Marker",
+	"category": "embed",
+	"description": "A pin on an Apple Map.",
+	"textdomain": "maps-block-apple",
+	"parent": [ "tenup/maps-block-apple" ],
+	"attributes": {
+		"latitude": { "type": "number" },
+		"longitude": { "type": "number" },
+		"title": { "type": "string", "role": "content" },
+		"subtitle": { "type": "string", "role": "content" },
+		"placeId": { "type": "string" },
+		"color": { "type": "string" },
+		"glyphColor": { "type": "string" },
+		"glyphText": { "type": "string" },
+		"glyphImage": { "type": "string" },
+		"glyphImageId": { "type": "number" }
+	},
+	"example": {
+		"attributes": {
+			"latitude": 37.3349,
+			"longitude": -122.009,
+			"title": "Apple Park"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "tenup-maps-block-apple-editor-script",
+	"render": "file:./render.php"
+}

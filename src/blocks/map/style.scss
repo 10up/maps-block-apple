@@ -1,0 +1,62 @@
+.wp-block-tenup-maps-block-apple {
+	// Shown while the map loads and behind the list of places when it cannot.
+	background-color: #f2efe9;
+	box-sizing: border-box;
+	overflow: hidden;
+	position: relative;
+
+	&__map {
+		inset: 0;
+		position: absolute;
+	}
+
+	&__places {
+		display: grid;
+		gap: 0.75em;
+		list-style: none;
+		margin: 0;
+		padding: 1.5em;
+		position: relative;
+
+		span {
+			display: block;
+			font-size: 0.875em;
+			opacity: 0.7;
+		}
+	}
+
+	&.is-ready &__places {
+		display: none;
+	}
+
+	// Travel time and length of the route, in the look of MapKit's own controls.
+	&__route {
+		background: rgb(255 255 255 / 92%);
+		border-radius: 999px;
+		box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+		color: #1d1d1f;
+		font: 600 13px / 1.2 system-ui, sans-serif;
+		inset-block-start: 12px;
+		inset-inline-start: 12px;
+		margin: 0;
+		padding: 8px 12px;
+		position: absolute;
+	}
+
+	&__look-around {
+		border-radius: 12px;
+		box-shadow: 0 2px 12px rgb(0 0 0 / 20%);
+		height: 120px;
+		// Bottom corner, above Apple's logo, so it stays clear of place cards.
+		inset-block-end: 44px;
+		inset-inline-start: 12px;
+		overflow: hidden;
+		position: absolute;
+		width: 180px;
+	}
+}
+
+// A default the Dimensions controls can override.
+:where(.wp-block-tenup-maps-block-apple) {
+	min-height: 450px;
+}

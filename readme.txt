@@ -1,7 +1,7 @@
 === Block for Apple Maps ===
 Contributors:      10up, helen, welcher, fabiankaegy, dinhtungdu, jeffpaul
 Tags:              apple maps, map block, block
-Requires at least: 7.0
+Requires at least: 7.1
 Tested up to:      7.2
 Stable tag:        1.1.6
 License:           GPL-2.0-or-later
@@ -13,56 +13,59 @@ An Apple Maps block for the WordPress block editor (Gutenberg).
 
 **Disclaimer:** _Apple Maps, MapKit JS, and the Apple logo are trademarks of Apple Inc.  Apple Maps may not be available in all countries or regions._
 
-This plugin integrates Apple's [MapKit JS](https://developer.apple.com/maps/mapkitjs/) into an "Apple Maps" block in the WordPress block editor (Gutenberg).  You will need an [Apple Developer Program](https://developer.apple.com/programs/) account, Maps Identifier, and Private Key to configure this plugin and connect to the MapKit JS API in order for the block to function.  Note that the Apple Developer Program has an annual fee of 99 USD, in local currency where available.  Prices may vary by region and are listed in local currency during the enrollment process.  [Fee waivers are available for the Apple Developer Program for eligible organizations](https://developer.apple.com/support/membership-fee-waiver/).
+This plugin integrates Apple's [MapKit JS](https://developer.apple.com/maps/mapkitjs/) into an "Apple Maps" block in the WordPress block editor (Gutenberg).  You will need an [Apple Developer Program](https://developer.apple.com/programs/) account and a MapKit JS token to connect the block to Apple Maps.  Note that the Apple Developer Program has an annual fee of 99 USD, in local currency where available.  Prices may vary by region and are listed in local currency during the enrollment process.  [Fee waivers are available for the Apple Developer Program for eligible organizations](https://developer.apple.com/support/membership-fee-waiver/).
+
+= What the block does =
+
+* Search Apple Maps for a place or an address and drop it on the map, from the block itself.
+* Every marker is its own block: select it on the map or in List View, drag the pin to move it, and set its title, subtitle, symbol, icon and colours.
+* Markers added from search show Apple's place card (address, phone, website and a link to Apple Maps) when a visitor selects them.
+* Draw the driving, walking or cycling route from each marker to the next, with its travel time and length.
+* Show only the kinds of places you pick (museums, parks, restaurants and so on), and let visitors select any place on the map to read its details.
+* Keep every marker in view on any screen size, and set an accent colour for the map's controls and routes.
+* Optional Look Around preview, marker clustering, dark, light or automatic appearance, and standard, muted, hybrid and satellite maps.
+* Choose which controls visitors get: zoom buttons, compass, scale, map type switcher and a "show my location" button, and whether they can move, zoom and rotate the map.
+* Size, aspect ratio, border, shadow and margin come from the standard block controls.
+* Maps load only when they scroll into view. Without JavaScript, visitors get a list of the places with links to Apple Maps.
 
 == Installation ==
 
 1. Install the plugin via the plugin installer, either by searching for it or uploading a .ZIP file.
 1. Activate the plugin.
-1. Follow the instructions to configure your accesss to the MapKit JS API.
+1. Insert the Apple Maps block and paste your MapKit JS token.
 1. Use Apple Maps for WordPress!
 
 == Configuration ==
 
-In order to start using the Apple Maps block, you will need to sign up for the Apple Developer Program and create your Maps identifiers, keys, and tokens.  Follow the steps below to generate the Private Key, Key ID, and Team ID that you will need to configure the plugin and gain access to the MapKit JS API for the Apple Maps block.
+The block needs a MapKit JS token to talk to Apple Maps.
 
-=== Create an Apple Developer account ===
+1. [Enroll in the Apple Developer Program](https://developer.apple.com/programs/enroll/) if you haven't already.
+1. Open [Maps tokens](https://developer.apple.com/account/resources/services/maps-tokens) in your Apple Developer account and create a MapKit JS token.  Restrict it to your site's domain.
+1. Paste the token into the Apple Maps block the first time you insert it, or under Settings › Connectors.
 
-1. If you don't already have an Apple ID, then please [create an Apple ID](https://appleid.apple.com/account#!&page=create) as it is required in order to enroll in the Apple Developer Program in the next step.
-1. [Enroll in the Apple Developer Program as either an individual or organization](https://developer.apple.com/programs/enroll/).  Note that its possible to have an existing Apple Developer account but not be enrolled in the Apple Developer Program, so please be sure to complete the enrollment process in this step.
-1. Sign the Apple Developer Program License Agreement in the [Agreements, Tax, and Banking section of App Store Connect](https://appstoreconnect.apple.com/WebObjects/iTunesConnect.woa/da/jumpTo?page=contracts).
+To keep the token out of the database, define it in `wp-config.php` or as an environment variable instead:
 
-=== Create a Maps Identifier and Private Key ===
+`define( 'MAPS_BLOCK_APPLE_TOKEN', 'your-token' );`
 
-1. [Create a Maps ID and a MapKit JS Private Key](https://developer.apple.com/documentation/mapkitjs/creating_a_maps_identifier_and_a_private_key).
-1. Copy the Private Key, paste it into the respective plugin setup field, and ensure the key includes the `-----BEGIN PRIVATE KEY-----` and `-----END PRIVATE KEY-----` lines.
-1. Open the Key you created in Step 1, copy the `Key ID` value, and paste it into the respective plugin setup field.
-1. Open the Identifier you created in Step 1, copy the `App ID Prefix` value (notice the value is appended with `(Team ID)`), and paste it into the respective plugin setup field.
-1. Click the `Confirm MapKit Credentials` button in the plugin setup to gain access to the block options and begin customizing your Apple Maps block!
+=== Upgrading from 1.x ===
+
+Sites that saved a Private Key, Key ID and Team ID in 1.x keep working: the plugin goes on signing tokens with them until you add a MapKit JS token, and the old settings page stays available under Settings › Block for Apple Maps for as long as those credentials are saved.  Existing maps keep rendering as they are and are converted to the new format the next time you open their post in the editor.
 
 == Frequently Asked Questions ==
 
-= I'm seeing validation errors when trying to authenticate my MapKit JS credentials, what am I doing wrong? =
-
-If you have WordPress installed in a subdirectory, then there is a [known issue](https://github.com/10up/maps-block-apple/issues/34) specifically related to this setup where the WordPress Admin URL is different from the site URL.  We're working on a [minor release](https://github.com/10up/maps-block-apple/milestone/3) to resolve this issue.
-
 = Can I use my MapKit JS token on a different domain? =
 
-No. Tokens generated for development, staging, and production environments are limited to your site's origin. Tokens generated for local environments do not have an origin restriction, which supports local development tools that use a different URL than your site. The environment is determined by the `WP_ENVIRONMENT_TYPE` constant; see [WordPress environment types](https://make.wordpress.org/core/2020/08/27/wordpress-environment-types/) for configuration guidance.
+Only if the token allows it.  A token restricted to a domain is rejected everywhere else, and the block says so in the editor.  For local or staging sites, create a separate token for that domain or one without a domain restriction.
 
-= I want to update my MapKit JS credentials, what's the best way to do this? =
+= How do I replace my token? =
 
-Our recommendation on updating the Apple Maps block settings focuses on ensuring the best experience for your site users.  Specifically we recommend the following approach to ensure that existing Apple Maps on your site continue to be displayed during your MapKit JS credential transition.
-
-1. Create a new MapKit JS Private Key, Key ID, and/or Team ID.
-2. Update the Apple Maps block settings with the newly created Private Key, Key ID, and/or Team ID.
-3. Delete your old MapKit JS Private Key, Key ID, and/or Team ID.
+Create the new token in your Apple Developer account, save it under Settings › Connectors, then delete the old one.  Maps keep working during the switch.
 
 = Are there any MapKit JS rate limits? =
 
 There is a free daily limit of 250,000 map views and 25,000 service calls per the Apple Developer Program membership.  For additional MapKit JS capacity needs you will need to [contact Apple directly](https://developer.apple.com/contact/request/mapkitjs/).
 
-= Can I see how many map views and service requests are made to my MapKit JS Private Key? =
+= Can I see how many map views and service requests are with my MapKit JS token? =
 
 Yes, you can track your MapKit JS useage on the [MapKit JS Developer Dashboard](https://maps.developer.apple.com/).  You can also monitor map initializations and service requests in realtime, or see up to a year of activity by day, week, month, or year via the MapKit JS Dashboard.
 
@@ -109,6 +112,10 @@ Please report security bugs found in the source code of the Block for Apple Maps
 For the changelog of earlier versions, please refer to the [changelog on github.com](https://github.com/10up/maps-block-apple/blob/develop/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+
+* Requires WordPress 7.1.  Maps and saved credentials from 1.x keep working; a MapKit JS token under Settings › Connectors replaces the Private Key, Key ID and Team ID.
 
 = 1.1.6 =
 

@@ -3,6 +3,30 @@
 All notable changes to this project will be documented in this file, per [the Keep a Changelog standard](http://keepachangelog.com/), and will adhere to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased] - TBD
+**Note that this release bumps the WordPress minimum version from 7.0 to 7.1.**
+
+### Added
+- Place search in the block: find a place or address and add it to the map from the setup screen or the block toolbar.
+- Marker block: every marker is a child block that can be selected on the map or in List View, dragged to a new position and styled with the standard colour controls.
+- Apple's place card for markers added from search, Look Around preview, marker clustering, appearance (light, dark, automatic), points of interest toggle, map rotation and a "show my location" button.
+- Routes: draw the driving, walking or cycling route between the markers, in their order, with travel time and length.
+- "Change place" search in the marker toolbar.
+- Places filter, selectable places with Apple's place card, an accent colour and an option to keep all markers in view on every screen size.
+- Position fields for markers, as an alternative to dragging the pin.
+- Visitor controls: choose whether visitors can move, zoom and rotate the map and which map controls they see.
+- Apple Maps connector under Settings › Connectors for a MapKit JS token, which can also be set with the `MAPS_BLOCK_APPLE_TOKEN` constant or environment variable.
+- `GET /maps-block-apple/v1/token` REST route.
+- Fallback list of places with links to Apple Maps for visitors without JavaScript.
+
+### Changed
+- Update to MapKit JS 6, loaded only when a map scrolls into view.
+- The block is rendered on the server and its front end uses the Interactivity API.  Blocks saved by 1.x keep rendering and are converted when their post is opened in the editor.
+- Map size, aspect ratio, border, shadow and margin use block supports in place of the resize handle and height setting.
+- The editor code is written in TypeScript.
+- The Private Key, Key ID and Team ID settings page is only shown on sites that still have those credentials saved.
+
+### Removed
+- Credential fields inside the block and the block's own data store.
 
 ## [1.1.6] - 2026-09-16
 **Note that this release bumps the WordPress minimum version from 6.6 to 6.9.**

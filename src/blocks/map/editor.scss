@@ -1,0 +1,128 @@
+.wp-block-tenup-maps-block-apple {
+	// The setup states fill the space the map will take.
+	> .components-placeholder {
+		box-sizing: border-box;
+		min-height: inherit;
+	}
+
+	// Marker blocks sit over the pins MapKit draws,
+	// so they must let clicks through.
+	&__markers {
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	&__preview {
+		align-items: center;
+		display: flex;
+		inset: 0;
+		justify-content: center;
+		position: absolute;
+
+		svg {
+			fill: currentcolor;
+			height: 48px;
+			opacity: 0.4;
+			width: 48px;
+		}
+	}
+}
+
+// The pin itself is drawn by MapKit. The block is an empty box kept over it,
+// which gives the pin the editor's selection outline and block toolbar.
+.wp-block-tenup-maps-block-apple-marker {
+	height: 40px;
+	inset-block-start: -40px;
+	inset-inline-start: -16px;
+	margin: 0 !important;
+
+	// The pin underneath takes the clicks and drags: MapKit selects and
+	// moves it, and the block follows.
+	pointer-events: none !important;
+	position: absolute !important;
+	width: 32px;
+
+	// MapKit enlarges the selected pin.
+	&.is-selected {
+		height: 64px;
+		inset-block-start: -64px;
+		inset-inline-start: -26px;
+		width: 52px;
+	}
+}
+
+.maps-block-apple-connect {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-dimension-gap-sm);
+	width: 100%;
+
+	.components-base-control {
+		flex: 1 1 240px;
+		max-width: 400px;
+	}
+
+	.components-external-link {
+		align-self: center;
+	}
+}
+
+.maps-block-apple-search {
+	max-width: 400px;
+	width: 100%;
+
+	&__results {
+		list-style: none;
+		margin: var(--wpds-dimension-gap-xs) 0 0;
+		padding: 0;
+	}
+
+	&__result {
+		border-radius: var(--wpds-border-radius-sm);
+		cursor: pointer;
+		display: grid;
+		gap: 2px;
+		grid-template-columns: 1fr auto;
+		margin: 0;
+		padding: 8px 12px;
+
+		span:first-child {
+			font-weight: 500;
+			grid-column: 1;
+		}
+
+		span:nth-child(2) {
+			color: var(--wpds-color-foreground-content-neutral-weak);
+			font-size: 12px;
+			grid-column: 1;
+		}
+
+		.components-spinner {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			margin: 0;
+		}
+
+		&[aria-selected="true"] {
+			background: var(--wpds-color-background-interactive-brand-strong);
+			color: var(--wpds-color-foreground-interactive-brand-strong);
+
+			span:nth-child(2) {
+				color: inherit;
+				opacity: 0.85;
+			}
+		}
+	}
+}
+
+.maps-block-apple-search-popover .components-popover__content {
+	padding: 8px;
+	width: 320px;
+}
+
+.maps-block-apple-marker-position-help {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	margin-block: 0 var(--wpds-dimension-gap-sm);
+}

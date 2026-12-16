@@ -12,3 +12,4 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // Remove MapKit credentials on uninstall.
 delete_option( 'maps_block_apple' );
 delete_site_option( 'maps_block_apple' );
+delete_option( 'maps_block_apple_token' );

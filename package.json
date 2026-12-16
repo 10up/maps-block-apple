@@ -1,6 +1,6 @@
 {
   "name": "maps-block-apple",
-  "version": "1.1.6",
+  "version": "2.0.0",
   "description": "An Apple Maps block for the WordPress block editor (Gutenberg).",
   "author": {
     "name": "10up",
@@ -10,7 +10,7 @@
   },
   "license": "GPL-2.0-or-later",
   "scripts": {
-    "build": "wp-scripts build src/index.js src/frontend.js src/admin-settings.js",
+    "build": "wp-scripts build --experimental-modules",
     "check-engines": "wp-scripts check-engines",
     "check-licenses": "wp-scripts check-licenses",
     "format:js": "wp-scripts format-js",
@@ -20,14 +20,15 @@
     "lint:md:js": "wp-scripts lint-md-js",
     "lint:pkg-json": "wp-scripts lint-pkg-json",
     "packages-update": "wp-scripts packages-update",
-    "start": "wp-scripts start src/index.js src/frontend.js src/admin-settings.js --hot",
+    "start": "wp-scripts start --experimental-modules",
     "test:unit": "wp-scripts test-unit-js",
     "wp-env": "wp-env",
     "wp-env:test": "wp-env --config=.wp-env.test.json",
     "test:php": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/maps-block-apple vendor/bin/phpunit -c phpunit.xml.dist",
     "test:php:multisite": "wp-env --config=.wp-env.test.json run cli --env-cwd=wp-content/plugins/maps-block-apple env WP_MULTISITE=1 vendor/bin/phpunit -c phpunit.xml.dist",
     "test:e2e": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts",
-    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui"
+    "test:e2e:debug": "wp-scripts test-playwright --wp-env-config=.wp-env.test.json --config tests/e2e/playwright.config.ts --ui",
+    "lint:ts": "tsc"
   },
   "repository": {
     "type": "git",
@@ -38,8 +39,24 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@types/apple-mapkit": "^6.1.0",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@wordpress/api-fetch": "^8.4.1",
+    "@wordpress/block-editor": "^20.3.1",
+    "@wordpress/blocks": "^17.4.1",
+    "@wordpress/components": "^45.2.1",
+    "@wordpress/compose": "^9.4.1",
+    "@wordpress/core-data": "^9.4.1",
+    "@wordpress/data": "^11.4.1",
     "@wordpress/e2e-test-utils-playwright": "3.3.0",
+    "@wordpress/element": "^10.4.1",
     "@wordpress/env": "12.2.0",
-    "@wordpress/scripts": "37.3.0"
+    "@wordpress/i18n": "^7.4.1",
+    "@wordpress/icons": "^21.2.1",
+    "@wordpress/interactivity": "^8.4.1",
+    "@wordpress/notices": "^6.4.1",
+    "@wordpress/scripts": "37.3.0",
+    "typescript": "^6.0.3"
   }
 }

@@ -5,103 +5,119 @@
 /**
  * Internal dependencies
  */
-import {
-	test,
-	expect,
-	generateCredentials,
-	saveCredentials,
-} from '../../utils/helpers';
+import { test, expect, saveToken } from '../../utils/helpers';
+
+const TOKEN = 'header.claims.signature';
 
 test.describe( 'Apple Maps block', () => {
 	test.afterEach( async ( { requestUtils } ) => {
-		await saveCredentials( requestUtils );
+		await saveToken( requestUtils );
 		await requestUtils.deleteAllPosts();
 	} );
 
-	test( 'renders a map at the block location once MapKit is authorized', async ( {
+	test( 'asks an administrator to connect, then lets them pick a place', async ( {
 		admin,
 		editor,
 		requestUtils,
 	} ) => {
-		await saveCredentials( requestUtils, generateCredentials() );
-
 		await admin.createNewPost();
 		await editor.insertBlock( { name: 'tenup/maps-block-apple' } );
 
 		const block = editor.canvas.locator(
 			'[data-type="tenup/maps-block-apple"]'
 		);
-		await expect( block ).toBeVisible();
+		await expect( block.getByText( 'Connect Apple Maps' ) ).toBeVisible();
+
+		await block.getByLabel( 'MapKit JS token' ).fill( TOKEN );
+		await block.getByRole( 'button', { name: 'Connect' } ).click();
+
+		// Connecting moves on to the next setup step: choosing a place.
+		const search = block.getByRole( 'combobox', {
+			name: 'Search for a place or address',
+		} );
+		await expect( search ).toBeVisible();
+
+		// The token is stored, and the settings route never hands it back whole.
+		const settings = await requestUtils.rest( { path: '/wp/v2/settings' } );
+		expect( settings.maps_block_apple_token ).toMatch( /^•+ture$/ );
+
+		await search.fill( 'Apple Park' );
+		await block.getByRole( 'option', { name: /Apple Park/ } ).click();
+
+		await expect
+			.poll( () => editor.getBlocks() )
+			.toMatchObject( [
+				{
+					name: 'tenup/maps-block-apple',
+					attributes: { latitude: 37.334859, longitude: -122.00904 },
+					innerBlocks: [
+						{
+							name: 'tenup/maps-block-apple-marker',
+							attributes: {
+								latitude: 37.334859,
+								longitude: -122.00904,
+								title: 'Apple Park',
+								placeId: 'I7C250D2CDCB364A',
+							},
+						},
+					],
+				},
+			] );
+	} );
+
+	test( 'shows the map with a pin for every marker block', async ( {
+		admin,
+		editor,
+		requestUtils,
+	} ) => {
+		await saveToken( requestUtils, TOKEN );
+		await admin.createNewPost();
+		await editor.insertBlock( {
+			name: 'tenup/maps-block-apple',
+			attributes: { latitude: 48.8584, longitude: 2.2945 },
+			innerBlocks: [
+				{
+					name: 'tenup/maps-block-apple-marker',
+					attributes: {
+						latitude: 48.8584,
+						longitude: 2.2945,
+						title: 'Eiffel Tower',
+					},
+				},
+			],
+		} );
+
+		const block = editor.canvas.locator(
+			'[data-type="tenup/maps-block-apple"]'
+		);
 
 		await expect
 			.poll( () =>
 				block.evaluate( ( element ) =>
-					window.mapkitStub.maps
+					( window.mapkitStub?.maps ?? [] )
 						.filter( ( map ) => element.contains( map.element ) )
-						.map( ( { center } ) => [
-							center.latitude,
-							center.longitude,
-						] )
+						.map( ( map ) => ( {
+							center: [ map.center.latitude, map.center.longitude ],
+							pins: map.annotations.map( ( pin ) => pin.title ),
+						} ) )
 				)
 			)
-			.toEqual( [ [ 51.48762585296625, -0.1326724377053381 ] ] );
-
-		await expect(
-			block.getByText( 'Confirm access to Apple Maps' )
-		).toHaveCount( 0 );
+			.toEqual( [ { center: [ 48.8584, 2.2945 ], pins: [ 'Eiffel Tower' ] } ] );
 	} );
 
-	test( 'saves credentials confirmed from the block placeholder', async ( {
+	test( 'says so when Apple rejects the stored token', async ( {
 		admin,
 		editor,
 		requestUtils,
 	} ) => {
-		const credentials = generateCredentials();
-
-		await admin.createNewPost();
-		await editor.insertBlock( { name: 'tenup/maps-block-apple' } );
-
-		const block = editor.canvas.locator(
-			'[data-type="tenup/maps-block-apple"]'
-		);
-		await block
-			.getByLabel( 'Please enter your Private Key' )
-			.fill( credentials.private_key );
-		await block
-			.getByLabel( 'Please enter your Key ID' )
-			.fill( credentials.key_id );
-		await block
-			.getByLabel( 'Please enter your Team ID' )
-			.fill( credentials.team_id );
-		await block
-			.getByRole( 'button', { name: 'Confirm MapKit Credentials' } )
-			.click();
-
-		await expect
-			.poll( async () => {
-				const settings = await requestUtils.rest( {
-					path: '/wp/v2/settings',
-				} );
-				return settings.maps_block_apple;
-			} )
-			.toEqual( {
-				private_key: credentials.private_key.trim(),
-				key_id: credentials.key_id,
-				team_id: credentials.team_id,
-			} );
-	} );
-
-	test( 'asks for MapKit credentials when none are saved', async ( {
-		admin,
-		editor,
-	} ) => {
+		await saveToken( requestUtils, 'rejected' );
 		await admin.createNewPost();
 		await editor.insertBlock( { name: 'tenup/maps-block-apple' } );
 
 		await expect(
 			editor.canvas
 				.locator( '[data-type="tenup/maps-block-apple"]' )
-				.getByText( 'Confirm access to Apple Maps' )
+				.getByText( /did not accept the token \(Unauthorized\)/ )
 		).toBeVisible();
 	} );
 } );

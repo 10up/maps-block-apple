@@ -1,6 +1,6 @@
 <?php
 /**
- * Register Block Assets
+ * MapKit token: where it comes from and the REST route browsers fetch it from.
  *
  * @package tenup\Maps_Block_Apple
  */
@@ -12,6 +12,91 @@ use WP_REST_Response;
 use function tenup\Maps_Block_Apple\Settings\get_setting;
 
 define( 'MAPS_BLOCK_APPLE_VERSION_REST_NAMESPACE', 'MapsBlockApple/v1' );
+define( 'MAPS_BLOCK_APPLE_REST_NAMESPACE', 'maps-block-apple/v1' );
+define( 'MAPS_BLOCK_APPLE_TOKEN_SETTING', 'maps_block_apple_token' );
+
+add_action( 'wp_connectors_init', __NAMESPACE__ . '\register_connector' );
+/**
+ * Lists Apple Maps under Settings > Connectors, where the MapKit JS token is stored.
+ *
+ * Core registers the setting, renders the field and masks the value in REST responses.
+ *
+ * @param \WP_Connector_Registry $registry Connector registry.
+ */
+function register_connector( $registry ) {
+	$registry->register(
+		'apple_maps',
+		array(
+			'name'           => __( 'Apple Maps', 'maps-block-apple' ),
+			'description'    => __( 'Show Apple Maps in the Apple Maps block. Paste a MapKit JS token created in your Apple Developer account.', 'maps-block-apple' ),
+			'logo_url'       => MAPS_BLOCK_APPLE_URL . 'assets/images/apple-maps-connector.svg',
+			'type'           => 'maps',
+			'authentication' => array(
+				'method'          => 'api_key',
+				'credentials_url' => 'https://developer.apple.com/account/resources/services/maps-tokens',
+				'setting_name'    => MAPS_BLOCK_APPLE_TOKEN_SETTING,
+				'constant_name'   => 'MAPS_BLOCK_APPLE_TOKEN',
+				'env_var_name'    => 'MAPS_BLOCK_APPLE_TOKEN',
+			),
+		)
+	);
+}
+
+/**
+ * Returns the MapKit JS token created in the Apple Developer account, if one is set.
+ *
+ * Checked in the same order as core's connectors: environment variable, constant, option.
+ *
+ * @return string
+ */
+function get_static_token() {
+	$token = getenv( 'MAPS_BLOCK_APPLE_TOKEN' );
+
+	if ( ! $token && defined( 'MAPS_BLOCK_APPLE_TOKEN' ) ) {
+		$token = constant( 'MAPS_BLOCK_APPLE_TOKEN' );
+	}
+
+	if ( ! $token ) {
+		$token = get_option( MAPS_BLOCK_APPLE_TOKEN_SETTING, '' );
+	}
+
+	return is_string( $token ) ? trim( $token ) : '';
+}
+
+/**
+ * Whether a private key, key ID and team ID are stored (the pre-2.0 way to authorize).
+ *
+ * @return bool
+ */
+function has_legacy_credentials() {
+	return '' !== get_setting( 'private_key' ) && '' !== get_setting( 'key_id' ) && '' !== get_setting( 'team_id' );
+}
+
+/**
+ * Returns the token MapKit JS authorizes with.
+ *
+ * A token from the Apple Developer account wins. Sites that stored a private
+ * key before 2.0 keep signing short-lived tokens with it.
+ *
+ * @return WP_REST_Response|WP_Error
+ */
+function get_token() {
+	$token = get_static_token();
+
+	if ( '' !== $token ) {
+		return new WP_REST_Response( $token, 200 );
+	}
+
+	if ( ! has_legacy_credentials() ) {
+		return new WP_Error(
+			'maps_block_apple_not_connected',
+			__( 'Apple Maps is not connected yet.', 'maps-block-apple' ),
+			array( 'status' => 401 )
+		);
+	}
+
+	return get_jwt();
+}
 
 
 add_action( 'rest_api_init', __NAMESPACE__ . '\add_endpoints' );
@@ -20,6 +105,17 @@ add_action( 'rest_api_init', __NAMESPACE__ . '\add_endpoints' );
  */
 function add_endpoints() {
 
+	register_rest_route(
+		MAPS_BLOCK_APPLE_REST_NAMESPACE,
+		'/token',
+		array(
+			'methods'             => 'GET',
+			'callback'            => __NAMESPACE__ . '\get_token',
+			'permission_callback' => '__return_true',
+		)
+	);
+
+	// Pre-2.0 route, kept for cached pages that still run the old script.
 	register_rest_route(
 		MAPS_BLOCK_APPLE_VERSION_REST_NAMESPACE,
 		'/GetJWT',

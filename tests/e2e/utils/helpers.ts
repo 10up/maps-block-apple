@@ -5,7 +5,7 @@
  * `@wordpress/e2e-test-utils-playwright`. The extended `test` serves a MapKit
  * JS stand-in (./mapkit-stub.js) in place of Apple's CDN script and aborts
  * every other request that leaves the test site, so no test reaches Apple or
- * needs real MapKit credentials.
+ * needs a real MapKit token.
  */
 
 /**
@@ -30,10 +30,22 @@ const MAPKIT_STUB = readFileSync(
 	'utf8'
 );
 
-export const SETTINGS_PAGE = 'options-general.php';
-export const SETTINGS_QUERY = 'page=block-for-apple-maps';
+/**
+ * Saves the MapKit JS token through the core settings REST route, the same
+ * way Settings > Connectors and the block's Connect form do.
+ *
+ * @param requestUtils Request utils.
+ * @param token        Token to store; omit to disconnect.
+ */
+export async function saveToken( requestUtils: RequestUtils, token = '' ) {
+	await requestUtils.rest( {
+		method: 'POST',
+		path: '/wp/v2/settings',
+		data: { maps_block_apple_token: token },
+	} );
+}
 
-/** Credentials as stored in the `maps_block_apple` option. */
+/** Credentials as stored in the `maps_block_apple` option before 2.0. */
 export type Credentials = {
 	private_key: string;
 	key_id: string;
@@ -41,9 +53,9 @@ export type Credentials = {
 };
 
 /**
- * Builds credentials that pass the plugin's checks: a freshly generated P-256
- * private key in PKCS #8 PEM form (the format Apple issues) and 10-character
- * key and team IDs. They are not Apple credentials.
+ * Builds pre-2.0 credentials that pass the plugin's checks: a freshly
+ * generated P-256 private key in PKCS #8 PEM form (the format Apple issues)
+ * and 10-character key and team IDs. They are not Apple credentials.
  */
 export function generateCredentials(): Credentials {
 	const { privateKey } = generateKeyPairSync( 'ec', {
@@ -60,7 +72,7 @@ export function generateCredentials(): Credentials {
 }
 
 /**
- * Saves the MapKit credentials through the core settings REST route.
+ * Saves pre-2.0 MapKit credentials through the core settings REST route.
  *
  * @param requestUtils Request utils.
  * @param credentials  Credentials to store; omit to clear them.
