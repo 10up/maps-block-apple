@@ -126,23 +126,65 @@ const TRANSPORT = {
 	cycling: 'Cycling',
 } as const;
 
+export type RouteSummary = { distance: number; duration: number };
+
+/**
+ * Writes a route's travel time and length the way the site's language does,
+ * such as "58 min · 4.2 km".
+ *
+ * @param summary Length in metres and travel time in seconds.
+ * @param locale  Language tag, such as "en-US".
+ * @return Text for visitors.
+ */
+export function formatRoute( summary: RouteSummary, locale: string ) {
+	const format = ( value: number, unit: string, digits = 0 ) =>
+		new Intl.NumberFormat( locale || undefined, {
+			style: 'unit',
+			unit,
+			unitDisplay: 'short',
+			maximumFractionDigits: digits,
+		} ).format( value );
+
+	const minutes = Math.max( 1, Math.round( summary.duration / 60 ) );
+	const time = [
+		minutes >= 60 && format( Math.floor( minutes / 60 ), 'hour' ),
+		minutes % 60 > 0 && format( minutes % 60, 'minute' ),
+	]
+		.filter( Boolean )
+		.join( ' ' );
+
+	// The countries that sign their roads in miles.
+	const isImperial = /-(US|GB|LR|MM)\b/i.test( locale );
+	const length = isImperial
+		? summary.distance / 1609.344
+		: summary.distance / 1000;
+
+	return `${ time } · ${ format(
+		length,
+		isImperial ? 'mile' : 'kilometer',
+		length < 10 ? 1 : 0
+	) }`;
+}
+
 /**
  * Draws the route that visits the given points in order.
  *
  * Needs MapKit's `services` and `overlays` libraries. Each leg is one
  * service call against Apple's daily quota.
  *
- * @param mapkit   MapKit.
- * @param map      Map to draw on.
- * @param points   Stops, in order.
- * @param settings Map settings.
+ * @param mapkit    MapKit.
+ * @param map       Map to draw on.
+ * @param points    Stops, in order.
+ * @param settings  Map settings.
+ * @param onSummary Receives the length and travel time once every leg has a route.
  * @return Removes the route again.
  */
 export function showRoute(
 	mapkit: MapKit,
 	map: AppleMap,
 	points: Point[],
-	settings: Pick< MapSettings, 'route' | 'tintColor' >
+	settings: Pick< MapSettings, 'route' | 'tintColor' >,
+	onSummary?: ( summary: RouteSummary ) => void
 ) {
 	let isRemoved = false;
 	const overlays: Parameters< AppleMap[ 'removeOverlay' ] >[ 0 ][] = [];
@@ -155,11 +197,11 @@ export function showRoute(
 		strokeOpacity: 0.85,
 	} );
 
-	if ( settings.route ) {
+	if ( settings.route && points.length > 1 ) {
 		const transportType =
 			mapkit.Directions.Transport[ TRANSPORT[ settings.route ] ];
 
-		points.slice( 1 ).forEach( async ( point, index ) => {
+		const legs = points.slice( 1 ).map( async ( point, index ) => {
 			const from = points[ index ];
 
 			try {
@@ -174,16 +216,37 @@ export function showRoute(
 					),
 					transportType,
 				} );
-				const line = routes[ 0 ]?.polyline;
+				const [ leg ] = routes;
 
-				if ( line && ! isRemoved ) {
-					line.style = style;
-					map.addOverlay( line );
-					overlays.push( line );
+				if ( leg?.polyline && ! isRemoved ) {
+					leg.polyline.style = style;
+					map.addOverlay( leg.polyline );
+					overlays.push( leg.polyline );
 				}
+
+				return leg;
 			} catch {
 				// No route for this leg, such as across water. The markers still show.
+				return undefined;
 			}
+		} );
+
+		Promise.all( legs ).then( ( found ) => {
+			// A total that leaves a leg out would be wrong, so it needs them all.
+			if ( isRemoved || found.some( ( leg ) => ! leg ) ) {
+				return;
+			}
+
+			onSummary?.( {
+				distance: found.reduce(
+					( sum, leg ) => sum + ( leg?.distance ?? 0 ),
+					0
+				),
+				duration: found.reduce(
+					( sum, leg ) => sum + ( leg?.expectedTravelTime ?? 0 ),
+					0
+				),
+			} );
 		} );
 	}
 

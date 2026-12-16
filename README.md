@@ -19,7 +19,7 @@ This plugin integrates Apple's [MapKit JS](https://developer.apple.com/maps/mapk
 * Search Apple Maps for a place or an address and drop it on the map, from the block itself.
 * Every marker is its own block: select it on the map or in List View, drag the pin to move it, and set its title, subtitle, symbol, icon and colours.
 * Markers added from search show Apple's place card (address, phone, website and a link to Apple Maps) when a visitor selects them.
-* Draw the driving, walking or cycling route from each marker to the next.
+* Draw the driving, walking or cycling route from each marker to the next, with its travel time and length.
 * Show only the kinds of places you pick (museums, parks, restaurants and so on), and let visitors select any place on the map to read its details.
 * Keep every marker in view on any screen size, and set an accent colour for the map's controls and routes.
 * Optional Look Around preview, marker clustering, dark, light or automatic appearance, and standard, muted, hybrid and satellite maps.

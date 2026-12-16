@@ -29,6 +29,20 @@
 		display: none;
 	}
 
+	// Travel time and length of the route, in the look of MapKit's own controls.
+	&__route {
+		background: rgb(255 255 255 / 92%);
+		border-radius: 999px;
+		box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+		color: #1d1d1f;
+		font: 600 13px / 1.2 system-ui, sans-serif;
+		inset-block-start: 12px;
+		inset-inline-start: 12px;
+		margin: 0;
+		padding: 8px 12px;
+		position: absolute;
+	}
+
 	&__look-around {
 		border-radius: 12px;
 		box-shadow: 0 2px 12px rgb(0 0 0 / 20%);

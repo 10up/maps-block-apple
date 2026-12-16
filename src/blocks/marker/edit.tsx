@@ -4,6 +4,7 @@
  */
 /* eslint-disable @wordpress/no-unsafe-wp-apis */
 import {
+	BlockControls,
 	InspectorControls,
 	MediaUpload,
 	MediaUploadCheck,
@@ -16,6 +17,9 @@ import type { BlockEditProps } from '@wordpress/blocks';
 import {
 	BaseControl,
 	Button,
+	Dropdown,
+	ToolbarButton,
+	ToolbarGroup,
 	TextControl,
 	__experimentalHStack as HStack,
 	__experimentalNumberControl as NumberControl,
@@ -25,6 +29,7 @@ import {
 import { useDispatch } from '@wordpress/data';
 import { useContext, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { search } from '@wordpress/icons';
 import type { MarkerAnnotation } from 'apple-mapkit';
 
 import {
@@ -32,6 +37,7 @@ import {
 	updateMarker,
 	type MarkerData,
 } from '../../mapkit/runtime';
+import { PlaceSearch } from '../map/components/place-search';
 import { MapContext, MOVE_EVENT } from '../map/context';
 import { getMapElement, roundCoordinate } from '../map/types';
 
@@ -145,6 +151,54 @@ export function BlockEdit( {
 
 	return (
 		<>
+			{ map && mapkit && (
+				<BlockControls group="other">
+					<ToolbarGroup>
+						<Dropdown
+							popoverProps={ { placement: 'bottom-start' } }
+							contentClassName="maps-block-apple-search-popover"
+							renderToggle={ ( { isOpen, onToggle } ) => (
+								<ToolbarButton
+									icon={ search }
+									label={ __(
+										'Change place',
+										'maps-block-apple'
+									) }
+									onClick={ onToggle }
+									aria-expanded={ isOpen }
+								/>
+							) }
+							renderContent={ ( { onClose } ) => (
+								<PlaceSearch
+									mapkit={ mapkit }
+									region={ map.region }
+									onSelect={ ( { coordinate, ...place } ) => {
+										if ( coordinate ) {
+											setAttributes( {
+												latitude: roundCoordinate(
+													coordinate.latitude
+												),
+												longitude: roundCoordinate(
+													coordinate.longitude
+												),
+												title: place.name ?? undefined,
+												subtitle:
+													( place.formattedAddress !==
+														place.name &&
+														place.formattedAddress ) ||
+													undefined,
+												placeId: place.id ?? undefined,
+											} );
+										}
+
+										onClose();
+									} }
+								/>
+							) }
+						/>
+					</ToolbarGroup>
+				</BlockControls>
+			) }
 			<InspectorControls>
 				<ToolsPanel
 					label={ __( 'Settings', 'maps-block-apple' ) }

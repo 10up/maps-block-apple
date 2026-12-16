@@ -117,5 +117,10 @@ test.describe( 'Apple Maps block on the front end', () => {
 					selectable: [ 'PointOfInterest' ],
 				},
 			] );
+
+		// Two legs of one mile and ten minutes each.
+		await expect(
+			page.locator( '.wp-block-tenup-maps-block-apple__route' )
+		).toHaveText( '20 min · 2 mi' );
 	} );
 } );

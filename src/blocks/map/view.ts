@@ -10,6 +10,7 @@ import { loadMapKit } from '../../mapkit/loader';
 import {
 	applyMapStyle,
 	createMarker,
+	formatRoute,
 	getMapOptions,
 	getRegion,
 	showRoute,
@@ -147,7 +148,16 @@ async function createMap( block: HTMLElement, settings: MapSettings ) {
 	}
 
 	if ( settings.route && markers.length > 1 ) {
-		showRoute( mapkit, map, markers, settings );
+		showRoute( mapkit, map, markers, settings, ( summary ) => {
+			const doc = block.ownerDocument;
+			const label = doc.createElement( 'p' );
+			label.className = 'wp-block-tenup-maps-block-apple__route';
+			label.textContent = formatRoute(
+				summary,
+				doc.documentElement.lang
+			);
+			block.append( label );
+		} );
 	}
 
 	if ( settings.showsLookAround ) {

@@ -58,6 +58,9 @@
 			return {
 				routes: [
 					{
+						// One mile and ten minutes per leg.
+						distance: 1609.344,
+						expectedTravelTime: 600,
 						polyline: {
 							points: [ origin, destination ],
 							transportType,

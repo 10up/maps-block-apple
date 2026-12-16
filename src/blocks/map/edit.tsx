@@ -20,7 +20,12 @@ import { __ } from '@wordpress/i18n';
 import { mapMarker, search } from '@wordpress/icons';
 import type { Map as AppleMap, Place } from 'apple-mapkit';
 
-import { longitudeDeltaToZoom, showRoute } from '../../mapkit/runtime';
+import {
+	formatRoute,
+	longitudeDeltaToZoom,
+	showRoute,
+	type RouteSummary,
+} from '../../mapkit/runtime';
 import { Connect } from './components/connect';
 import { Inspector } from './components/inspector';
 import { MapView } from './components/map-view';
@@ -44,6 +49,7 @@ export function BlockEdit( {
 }: BlockEditProps< MapAttributes > ) {
 	const [ doc, setDoc ] = useState< Document >();
 	const [ map, setMap ] = useState< AppleMap | null >( null );
+	const [ routeSummary, setRouteSummary ] = useState< RouteSummary >();
 	const ref = useRefEffect< HTMLDivElement >(
 		( element ) => setDoc( element.ownerDocument ),
 		[]
@@ -92,7 +98,18 @@ export function BlockEdit( {
 			.filter( ( stop ) => stop.every( Number.isFinite ) )
 			.map( ( [ lat, lng ] ) => ( { latitude: lat, longitude: lng } ) );
 
-		return showRoute( mapkit, map, points, { route, tintColor } );
+		const removeRoute = showRoute(
+			mapkit,
+			map,
+			points,
+			{ route, tintColor },
+			setRouteSummary
+		);
+
+		return () => {
+			removeRoute();
+			setRouteSummary( undefined );
+		};
 	}, [ map, mapkit, route, tintColor, stops ] );
 
 	if ( isPreview ) {
@@ -298,6 +315,15 @@ export function BlockEdit( {
 				>
 					<div { ...innerBlocksProps } />
 				</MapView>
+				{ routeSummary && (
+					<p className="wp-block-tenup-maps-block-apple__route">
+						{ /* The canvas document carries no region, the admin screen does. */ }
+						{ formatRoute(
+							routeSummary,
+							document.documentElement.lang
+						) }
+					</p>
+				) }
 			</div>
 		</>
 	);
