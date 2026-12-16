@@ -36,24 +36,39 @@ test.describe( 'Saved Apple Maps block content', () => {
 					.getBlocks();
 
 				return editorBlocks.length
-					? editorBlocks.map( ( { name, isValid, attributes } ) => ( {
-							name,
-							isValid,
-							attributes,
-					  } ) )
+					? editorBlocks.map(
+							( { name, isValid, attributes, innerBlocks } ) => ( {
+								name,
+								isValid,
+								attributes,
+								innerBlocks,
+							} )
+					  )
 					: false;
 			} );
 
 			const [ block ] = await blocks.jsonValue();
 
+			// Opening the post converts the block: settings move to
+			// attributes, the height to block supports and each marker to
+			// a marker block.
+			const { height, ...settings } = SAVED_ATTRIBUTES;
+
 			expect( block.name ).toBe( 'tenup/maps-block-apple' );
 			expect( block.isValid ).toBe( true );
-			expect( block.attributes ).toMatchObject( SAVED_ATTRIBUTES );
-			expect( block.attributes.markers ).toEqual( [
+			expect( block.attributes ).toMatchObject( {
+				...settings,
+				style: { dimensions: { minHeight: `${ height }px` } },
+			} );
+			expect( block.attributes.markers ).toBeUndefined();
+			expect( block.innerBlocks ).toEqual( [
 				expect.objectContaining( {
-					latitude: 40.7128,
-					longitude: -74.006,
-					title: 'Office',
+					name: 'tenup/maps-block-apple-marker',
+					attributes: expect.objectContaining( {
+						latitude: 40.7128,
+						longitude: -74.006,
+						title: 'Office',
+					} ),
 				} ),
 			] );
 		} );

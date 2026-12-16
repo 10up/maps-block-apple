@@ -1,0 +1,81 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "tenup/maps-block-apple",
+	"title": "Apple Maps",
+	"category": "embed",
+	"description": "Show a place, or several, on an Apple Map.",
+	"keywords": [ "apple", "map", "location", "directions", "place" ],
+	"textdomain": "maps-block-apple",
+	"allowedBlocks": [ "tenup/maps-block-apple-marker" ],
+	"attributes": {
+		"latitude": { "type": "number" },
+		"longitude": { "type": "number" },
+		"zoom": { "type": "number", "default": 15 },
+		"rotation": { "type": "number", "default": 0 },
+		"mapType": {
+			"type": "string",
+			"enum": [ "standard", "mutedStandard", "hybrid", "satellite" ],
+			"default": "standard"
+		},
+		"colorScheme": {
+			"type": "string",
+			"enum": [ "light", "dark", "adaptive" ],
+			"default": "light"
+		},
+		"showsPointsOfInterest": { "type": "boolean", "default": true },
+		"clusterMarkers": { "type": "boolean", "default": false },
+		"showsLookAround": { "type": "boolean", "default": false },
+		"showsMapTypeControl": { "type": "boolean", "default": true },
+		"showsZoomControl": { "type": "boolean", "default": true },
+		"showsUserLocationControl": { "type": "boolean", "default": false },
+		"showsCompass": {
+			"type": "string",
+			"enum": [ "adaptive", "hidden", "visible" ],
+			"default": "adaptive"
+		},
+		"showsScale": {
+			"type": "string",
+			"enum": [ "adaptive", "hidden", "visible" ],
+			"default": "adaptive"
+		},
+		"isScrollEnabled": { "type": "boolean", "default": true },
+		"isZoomEnabled": { "type": "boolean", "default": true },
+		"isRotationEnabled": { "type": "boolean", "default": true },
+		"markers": { "type": "array", "default": [] },
+		"height": { "type": "string" }
+	},
+	"example": {
+		"attributes": {
+			"latitude": 37.3349,
+			"longitude": -122.009
+		}
+	},
+	"supports": {
+		"align": [ "wide", "full" ],
+		"html": false,
+		"interactivity": true,
+		"dimensions": {
+			"aspectRatio": true,
+			"minHeight": true
+		},
+		"spacing": {
+			"margin": true
+		},
+		"shadow": true,
+		"__experimentalBorder": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true,
+			"__experimentalDefaultControls": {
+				"radius": true
+			}
+		}
+	},
+	"editorScript": "file:./index.ts",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.ts",
+	"render": "file:./render.php"
+}

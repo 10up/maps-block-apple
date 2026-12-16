@@ -19,7 +19,7 @@ import { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 /**
  * Internal dependencies
  */
-import { saveCredentials } from '../utils/helpers';
+import { saveCredentials, saveToken } from '../utils/helpers';
 
 async function globalSetup( config: FullConfig ) {
 	const { storageState, baseURL } = config.projects[ 0 ].use;
@@ -40,6 +40,7 @@ async function globalSetup( config: FullConfig ) {
 		requestUtils.deleteAllBlocks(),
 		requestUtils.resetPreferences(),
 		saveCredentials( requestUtils ),
+		saveToken( requestUtils ),
 	] );
 
 	await requestContext.dispose();

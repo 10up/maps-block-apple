@@ -1,101 +1,75 @@
 <?php
 /**
- * Register Block Assets
+ * Registers the blocks and passes the front end what it needs to load a map.
  *
  * @package tenup\Maps_Block_Apple
  */
 
 namespace tenup\Maps_Block_Apple;
 
-add_action( 'init', __NAMESPACE__ . '\register_block_assets' );
+add_action( 'init', __NAMESPACE__ . '\register_blocks' );
 /**
- * Register block assets
+ * Registers the Apple Maps block and its marker block.
  */
-function register_block_assets() {
-
-	/**
-	 * Admin Settings Page Style
-	 */
-	wp_register_style(
-		'maps-block-apple-settings',
-		trailingslashit( MAPS_BLOCK_APPLE_URL ) . 'assets/css/admin-maps-block-apple-settings.css',
-		array(),
-		MAPS_BLOCK_APPLE_VERSION
-	);
-
-	/**
-	 * Mapkit Library
-	 */
-	wp_register_script( 'apple-mapkit-js', 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js', array(), 5, false );
-
-	/**
-	 * Admin Settings Script
-	 */
-	$settings_file_name    = 'admin-settings';
-	$settings_dependencies = ( include MAPS_BLOCK_APPLE_PATH . "build/$settings_file_name.asset.php" );
-	wp_register_script(
-		'maps-block-apple-settings',
-		MAPS_BLOCK_APPLE_URL . "build/$settings_file_name.js",
-		array_merge( $settings_dependencies['dependencies'], array( 'apple-mapkit-js' ) ),
-		$settings_dependencies['version'],
-		true
-	);
-
-	/**
-	 * Block Editorial Script
-	 */
-	$block_file_name    = 'index';
-	$block_dependencies = ( include MAPS_BLOCK_APPLE_PATH . "build/$block_file_name.asset.php" );
-	wp_register_script(
-		'maps-block-apple-block',
-		MAPS_BLOCK_APPLE_URL . "build/$block_file_name.js",
-		array_merge( $block_dependencies['dependencies'], array( 'apple-mapkit-js' ) ),
-		$block_dependencies['version'],
-		false
-	);
-	wp_localize_script(
-		'maps-block-apple-block',
-		'_mbaData',
-		array(
-			'settingsURL' => admin_url( 'options-general.php?page=block-for-apple-maps' ),
-		)
-	);
-
-	/**
-	 * FE Block Script
-	 */
-	$fe_file_name          = 'frontend';
-	$frontend_dependencies = ( include MAPS_BLOCK_APPLE_PATH . "build/$fe_file_name.asset.php" );
-	wp_register_script(
-		'maps-block-apple-frontend',
-		MAPS_BLOCK_APPLE_URL . "build/$fe_file_name.js",
-		array_merge( $frontend_dependencies['dependencies'], array( 'apple-mapkit-js' ) ),
-		$frontend_dependencies['version'],
-		false
-	);
-
-	register_block_type( MAPS_BLOCK_APPLE_PATH );
+function register_blocks() {
+	register_block_type( MAPS_BLOCK_APPLE_PATH . 'build/blocks/map' );
+	register_block_type( MAPS_BLOCK_APPLE_PATH . 'build/blocks/marker' );
 }
 
-add_action( 'enqueue_block_assets', __NAMESPACE__ . '\load_apple_map_script_in_iframe' );
 /**
- * Load Apple MapKit script within the editor iframe.
- * This is required to ensure that the mapkit js script gets properly loaded inside the editor iframe.
- * It needs to be inside the iframe so the element we want to render the Map in is in the same window
- * as the mapkit script. Otherwise mapkit will throw an error saying it cannot find the element.
+ * Builds a link that opens a location in Apple Maps.
+ *
+ * @param array $marker Marker attributes.
+ * @return string
  */
-function load_apple_map_script_in_iframe() {
-	if ( ! is_admin() ) {
-		return;
+function get_place_url( $marker ) {
+	$args = array(
+		'coordinate' => $marker['latitude'] . ',' . $marker['longitude'],
+	);
+
+	if ( ! empty( $marker['title'] ) ) {
+		$args['name'] = $marker['title'];
 	}
 
-	wp_enqueue_script( 'apple-mapkit-js' );
+	if ( ! empty( $marker['placeId'] ) ) {
+		$args['place-id'] = $marker['placeId'];
+	}
+
+	return add_query_arg( array_map( 'rawurlencode', $args ), 'https://maps.apple.com/place' );
 }
 
-add_action( 'init', __NAMESPACE__ . '\set_script_translations' );
 /**
- * Load translations.
+ * Renders one marker as a list item.
+ *
+ * The list is what visitors see until the map has loaded, and what they keep
+ * when it cannot load. The script reads each marker from `data-marker`.
+ *
+ * @param array $attributes Marker attributes.
+ * @return string
  */
-function set_script_translations() {
-	wp_set_script_translations( 'maps-block-apple-block', 'maps-block-apple' );
+function render_marker( $attributes ) {
+	if ( ! isset( $attributes['latitude'], $attributes['longitude'] ) ) {
+		return '';
+	}
+
+	$marker = array(
+		'latitude'  => (float) $attributes['latitude'],
+		'longitude' => (float) $attributes['longitude'],
+	);
+
+	foreach ( array( 'title', 'subtitle', 'placeId', 'color', 'glyphColor', 'glyphText', 'glyphImage' ) as $key ) {
+		if ( ! empty( $attributes[ $key ] ) && is_string( $attributes[ $key ] ) ) {
+			$marker[ $key ] = $attributes[ $key ];
+		}
+	}
+
+	$title = $marker['title'] ?? __( 'Open in Apple Maps', 'maps-block-apple' );
+
+	return sprintf(
+		'<li class="wp-block-tenup-maps-block-apple-marker" data-marker="%1$s"><a href="%2$s">%3$s</a>%4$s</li>',
+		esc_attr( wp_json_encode( $marker ) ),
+		esc_url( get_place_url( $marker ) ),
+		esc_html( $title ),
+		isset( $marker['subtitle'] ) ? ' <span>' . esc_html( $marker['subtitle'] ) . '</span>' : ''
+	);
 }

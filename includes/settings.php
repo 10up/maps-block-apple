@@ -21,7 +21,6 @@ function setup() {
 	add_action( 'admin_init', $n( 'register_settings' ) );
 	add_action( 'rest_api_init', $n( 'register_settings' ) );
 	add_filter( 'plugin_action_links_' . MAPS_BLOCK_APPLE_BASENAME, $n( 'plugin_filter_action_links' ) );
-	add_action( 'admin_enqueue_scripts', $n( 'enqueue_settings_assets' ) );
 }
 
 /**
@@ -76,7 +75,7 @@ function register_settings() {
  * @return array
  */
 function plugin_filter_action_links( $links ) {
-	$links['settings'] = sprintf( '<a href="%s"> %s </a>', esc_url( admin_url( 'options-general.php?page=block-for-apple-maps' ) ), __( 'Settings', 'maps-block-apple' ) );
+	$links['settings'] = sprintf( '<a href="%s"> %s </a>', esc_url( admin_url( 'options-connectors.php' ) ), __( 'Settings', 'maps-block-apple' ) );
 	return $links;
 }
 
@@ -87,6 +86,12 @@ function plugin_filter_action_links( $links ) {
  * @since  1.0
  */
 function admin_menu() {
+	// Since 2.0 the token lives under Settings > Connectors. This page only
+	// remains for sites that authorize with a stored private key.
+	if ( ! \tenup\Maps_Block_Apple\has_legacy_credentials() ) {
+		return;
+	}
+
 	add_options_page(
 		'Block for Apple Maps Settings',
 		'Block for Apple Maps ',
@@ -112,44 +117,11 @@ function settings_screen() {
 				<?php do_settings_sections( 'mapsblockapple' ); ?>
 				<?php submit_button( esc_html__( 'Confirm MapKit Credentials', 'maps-block-apple' ) ); ?>
 			</form>
-			<div class="brand">
-				<a href="https://10up.com" class="logo" title="<?php esc_attr_e( '10up', 'maps-block-apple' ); ?>">
-					<img src="<?php echo esc_url( trailingslashit( MAPS_BLOCK_APPLE_URL ) . 'assets/images/10up.svg' ); ?>" alt="<?php esc_attr_e( '10up logo', 'maps-block-apple' ); ?>" />
-				</a>
-				<p>
-					<strong>
-						<?php echo esc_html__( 'Block for Apple Maps', 'maps-block-apple' ) . ' ' . esc_html__( 'by', 'maps-block-apple' ); ?> <a href="https://10up.com" class="logo" title="<?php esc_attr_e( '10up', 'maps-block-apple' ); ?>"><?php esc_html_e( '10up', 'maps-block-apple' ); ?></a>
-					</strong>
-				</p>
-				<nav>
-					<a href="https://github.com/10up/maps-block-apple#frequently-asked-questions" target="_blank" title="<?php esc_attr_e( 'FAQs', 'maps-block-apple' ); ?>">
-						<?php esc_html_e( 'FAQs', 'maps-block-apple' ); ?><span class="dashicons dashicons-external"></span>
-					</a>
-					<a href="https://github.com/10up/maps-block-apple/issues" target="_blank" title="<?php esc_attr_e( 'Support', 'maps-block-apple' ); ?>">
-						<?php esc_html_e( 'Support', 'maps-block-apple' ); ?><span class="dashicons dashicons-external"></span>
-					</a>
-				</nav>
-			</div>
 		</div>
 	</div>
 	<?php
 }
 
-
-/**
- * Enqueues settings screen css.
- *
- * @param string $screen_id The id of the admin screen being viewed.
- * @since 1.0.0
- */
-function enqueue_settings_assets( $screen_id ) {
-	if ( ! $screen_id || 'settings_page_block-for-apple-maps' !== $screen_id ) {
-		return;
-	}
-
-	wp_enqueue_style( 'maps-block-apple-settings' );
-	wp_enqueue_script( 'maps-block-apple-settings' );
-}
 
 /**
  * Register setting fields and sections
@@ -192,14 +164,6 @@ function setup_fields_sections() {
 		'maps_block_apple_team_id',
 		esc_html__( 'Team ID', 'maps-block-apple' ),
 		__NAMESPACE__ . '\render_team_id_field',
-		'mapsblockapple',
-		'maps-block-apple-crendentials'
-	);
-
-	add_settings_field(
-		'maps_block_apple_status',
-		esc_html__( 'MapKit status', 'maps-block-apple' ),
-		__NAMESPACE__ . '\render_credential_status',
 		'mapsblockapple',
 		'maps-block-apple-crendentials'
 	);
@@ -270,18 +234,6 @@ function render_key_id_field() {
 	$name     = "maps_block_apple[$key]";
 	?>
 	<input type="text" name="<?php echo esc_attr( $name ); ?>"class="large-text" id="token-gen-kid" placeholder="<?php esc_html_e( 'paste your 10 characters Key ID here', 'maps-block-apple' ); ?>" value="<?php echo esc_attr( get_setting( $key ) ); ?>"/>
-	<?php
-}
-
-/**
- * Render the credential status.
- */
-function render_credential_status() {
-	?>
-		<div id="mapkit-credentials-status">
-			<span class="spinner is-active"></span>
-			<span class="txt"><?php esc_html_e( 'Checking...', 'maps-block-apple' ); ?></span>
-		</div>
 	<?php
 }
 
