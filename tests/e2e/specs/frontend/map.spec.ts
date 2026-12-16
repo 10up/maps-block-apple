@@ -69,4 +69,53 @@ test.describe( 'Apple Maps block on the front end', () => {
 			},
 		] );
 	} );
+
+	test( 'draws the route, fits the markers and applies the places filter and accent colour', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		await saveToken( requestUtils, 'header.claims.signature' );
+		const post = await requestUtils.createPost( {
+			title: 'Route post',
+			content:
+				'<!-- wp:tenup/maps-block-apple {"latitude":48.86,"longitude":2.31,"route":"walking","fitMarkers":true,"selectablePlaces":true,"tintColor":"#d63638","pointOfInterestCategories":["Museum","Unknown"]} -->' +
+				'<!-- wp:tenup/maps-block-apple-marker {"latitude":48.8584,"longitude":2.2945,"title":"Eiffel Tower"} /-->' +
+				'<!-- wp:tenup/maps-block-apple-marker {"latitude":48.8606,"longitude":2.3376,"title":"Louvre"} /-->' +
+				'<!-- wp:tenup/maps-block-apple-marker {"latitude":48.853,"longitude":2.3499,"title":"Notre-Dame"} /-->' +
+				'<!-- /wp:tenup/maps-block-apple -->',
+			status: 'publish',
+		} );
+
+		await page.goto( post.link );
+
+		await expect
+			.poll( () =>
+				page.evaluate( () =>
+					( window.mapkitStub?.maps ?? [] ).map( ( map ) => ( {
+						legs: map.overlays.map( ( leg ) => [
+							leg.points[ 0 ].latitude,
+							leg.points[ 1 ].latitude,
+							leg.transportType,
+							leg.style.strokeColor,
+						] ),
+						fitted: map.fitted,
+						filter: map.pointOfInterestFilter,
+						tintColor: map.tintColor,
+						selectable: map.selectableMapFeatures,
+					} ) )
+				)
+			)
+			.toEqual( [
+				{
+					legs: [
+						[ 48.8584, 48.8606, 'WALKING', '#d63638' ],
+						[ 48.8606, 48.853, 'WALKING', '#d63638' ],
+					],
+					fitted: 1,
+					filter: { including: [ 'Museum' ] },
+					tintColor: '#d63638',
+					selectable: [ 'PointOfInterest' ],
+				},
+			] );
+	} );
 } );

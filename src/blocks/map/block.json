@@ -24,6 +24,19 @@
 			"default": "light"
 		},
 		"showsPointsOfInterest": { "type": "boolean", "default": true },
+		"pointOfInterestCategories": {
+			"type": "array",
+			"items": { "type": "string" },
+			"default": []
+		},
+		"selectablePlaces": { "type": "boolean", "default": false },
+		"fitMarkers": { "type": "boolean", "default": false },
+		"route": {
+			"type": "string",
+			"enum": [ "", "automobile", "walking", "cycling" ],
+			"default": ""
+		},
+		"tintColor": { "type": "string" },
 		"clusterMarkers": { "type": "boolean", "default": false },
 		"showsLookAround": { "type": "boolean", "default": false },
 		"showsMapTypeControl": { "type": "boolean", "default": true },

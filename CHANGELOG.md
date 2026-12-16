@@ -9,6 +9,9 @@ All notable changes to this project will be documented in this file, per [the Ke
 - Place search in the block: find a place or address and add it to the map from the setup screen or the block toolbar.
 - Marker block: every marker is a child block that can be selected on the map or in List View, dragged to a new position and styled with the standard colour controls.
 - Apple's place card for markers added from search, Look Around preview, marker clustering, appearance (light, dark, automatic), points of interest toggle, map rotation and a "show my location" button.
+- Routes: draw the driving, walking or cycling route between the markers, in their order.
+- Places filter, selectable places with Apple's place card, an accent colour and an option to keep all markers in view on every screen size.
+- Position fields for markers, as an alternative to dragging the pin.
 - Visitor controls: choose whether visitors can move, zoom and rotate the map and which map controls they see.
 - Apple Maps connector under Settings › Connectors for a MapKit JS token, which can also be set with the `MAPS_BLOCK_APPLE_TOKEN` constant or environment variable.
 - `GET /maps-block-apple/v1/token` REST route.

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { Map as AppleMap, MapKit } from 'apple-mapkit';
 
 import {
+	applyMapStyle,
 	getMapOptions,
 	getRegion,
 	longitudeDeltaToZoom,
@@ -174,6 +175,17 @@ export function MapView( {
 			Object.assign( map, JSON.parse( optionsKey ) );
 		}
 	}, [ map, optionsKey ] );
+
+	const { pointOfInterestCategories, tintColor } = attributes;
+
+	useEffect( () => {
+		if ( map ) {
+			applyMapStyle( mapkit, map, {
+				pointOfInterestCategories,
+				tintColor,
+			} );
+		}
+	}, [ map, mapkit, pointOfInterestCategories, tintColor ] );
 
 	// Follow position changes that did not come from the map itself: undo,
 	// a search result, or another person editing.

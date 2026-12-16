@@ -1,4 +1,5 @@
 import type {
+	Map as AppleMap,
 	MapKit,
 	MapConstructorOptions,
 	MarkerAnnotation,
@@ -25,6 +26,12 @@ export type MapSettings = {
 	isScrollEnabled: boolean;
 	isZoomEnabled: boolean;
 	isRotationEnabled: boolean;
+	// Kinds of places to show. Empty shows all of them.
+	pointOfInterestCategories?: string[];
+	selectablePlaces?: boolean;
+	fitMarkers?: boolean;
+	route?: '' | 'automobile' | 'walking' | 'cycling';
+	tintColor?: string;
 };
 
 export type MarkerData = {
@@ -81,6 +88,108 @@ export function getMapOptions( settings: MapSettings ): MapConstructorOptions {
 		isScrollEnabled: settings.isScrollEnabled,
 		isZoomEnabled: settings.isZoomEnabled,
 		isRotationEnabled: settings.isRotationEnabled,
+	};
+}
+
+/**
+ * Applies the settings MapKit takes as objects rather than plain values.
+ *
+ * @param mapkit   MapKit.
+ * @param map      Map to update.
+ * @param settings Map settings.
+ */
+export function applyMapStyle(
+	mapkit: MapKit,
+	map: AppleMap,
+	settings: Pick< MapSettings, 'pointOfInterestCategories' | 'tintColor' >
+) {
+	const known = mapkit.PointOfInterestCategory as Record< string, string >;
+	const categories = ( settings.pointOfInterestCategories ?? [] )
+		.map( ( category ) => known[ category ] )
+		.filter( Boolean );
+
+	map.pointOfInterestFilter = categories.length
+		? mapkit.PointOfInterestFilter.including(
+				categories as Parameters<
+					typeof mapkit.PointOfInterestFilter.including
+				>[ 0 ]
+			)
+		: null;
+	map.tintColor = settings.tintColor ?? '';
+}
+
+type Point = { latitude?: number; longitude?: number };
+
+const TRANSPORT = {
+	automobile: 'Automobile',
+	walking: 'Walking',
+	cycling: 'Cycling',
+} as const;
+
+/**
+ * Draws the route that visits the given points in order.
+ *
+ * Needs MapKit's `services` and `overlays` libraries. Each leg is one
+ * service call against Apple's daily quota.
+ *
+ * @param mapkit   MapKit.
+ * @param map      Map to draw on.
+ * @param points   Stops, in order.
+ * @param settings Map settings.
+ * @return Removes the route again.
+ */
+export function showRoute(
+	mapkit: MapKit,
+	map: AppleMap,
+	points: Point[],
+	settings: Pick< MapSettings, 'route' | 'tintColor' >
+) {
+	let isRemoved = false;
+	const overlays: Parameters< AppleMap[ 'removeOverlay' ] >[ 0 ][] = [];
+	const directions = new mapkit.Directions();
+	const style = new mapkit.Style( {
+		lineWidth: 5,
+		lineJoin: 'round',
+		lineCap: 'round',
+		strokeColor: settings.tintColor || '#007aff',
+		strokeOpacity: 0.85,
+	} );
+
+	if ( settings.route ) {
+		const transportType =
+			mapkit.Directions.Transport[ TRANSPORT[ settings.route ] ];
+
+		points.slice( 1 ).forEach( async ( point, index ) => {
+			const from = points[ index ];
+
+			try {
+				const { routes } = await directions.route( {
+					origin: new mapkit.Coordinate(
+						from.latitude ?? 0,
+						from.longitude ?? 0
+					),
+					destination: new mapkit.Coordinate(
+						point.latitude ?? 0,
+						point.longitude ?? 0
+					),
+					transportType,
+				} );
+				const line = routes[ 0 ]?.polyline;
+
+				if ( line && ! isRemoved ) {
+					line.style = style;
+					map.addOverlay( line );
+					overlays.push( line );
+				}
+			} catch {
+				// No route for this leg, such as across water. The markers still show.
+			}
+		} );
+	}
+
+	return () => {
+		isRemoved = true;
+		overlays.forEach( ( overlay ) => map.removeOverlay( overlay ) );
 	};
 }
 

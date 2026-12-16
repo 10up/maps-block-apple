@@ -18,6 +18,7 @@ import {
 	Button,
 	TextControl,
 	__experimentalHStack as HStack,
+	__experimentalNumberControl as NumberControl,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
@@ -84,6 +85,7 @@ export function BlockEdit( {
 		);
 
 		pin.addEventListener( 'select', () => selectBlock( clientId ) );
+		pin.addEventListener( 'drag-start', () => selectBlock( clientId ) );
 		pin.addEventListener( 'drag-end', () => {
 			latest.current.setAttributes( {
 				latitude: roundCoordinate( pin.coordinate.latitude ),
@@ -272,6 +274,53 @@ export function BlockEdit( {
 								/>
 							</MediaUploadCheck>
 						</BaseControl>
+					</ToolsPanelItem>
+					<ToolsPanelItem
+						label={ __( 'Position', 'maps-block-apple' ) }
+						hasValue={ () => false }
+					>
+						<p className="maps-block-apple-marker-position-help">
+							{ __(
+								'Press and hold the pin on the map to drag it, or enter its position.',
+								'maps-block-apple'
+							) }
+						</p>
+						<HStack alignment="top">
+							<NumberControl
+								label={ __( 'Latitude', 'maps-block-apple' ) }
+								value={ latitude }
+								min={ -90 }
+								max={ 90 }
+								step="any"
+								onChange={ ( value?: string ) =>
+									Number.isFinite(
+										parseFloat( value ?? '' )
+									) &&
+									setAttributes( {
+										latitude: roundCoordinate(
+											parseFloat( value as string )
+										),
+									} )
+								}
+							/>
+							<NumberControl
+								label={ __( 'Longitude', 'maps-block-apple' ) }
+								value={ longitude }
+								min={ -180 }
+								max={ 180 }
+								step="any"
+								onChange={ ( value?: string ) =>
+									Number.isFinite(
+										parseFloat( value ?? '' )
+									) &&
+									setAttributes( {
+										longitude: roundCoordinate(
+											parseFloat( value as string )
+										),
+									} )
+								}
+							/>
+						</HStack>
 					</ToolsPanelItem>
 				</ToolsPanel>
 			</InspectorControls>

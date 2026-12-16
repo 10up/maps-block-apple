@@ -1,5 +1,4 @@
 .wp-block-tenup-maps-block-apple {
-
 	// The setup states fill the space the map will take.
 	> .components-placeholder {
 		box-sizing: border-box;
@@ -37,6 +36,10 @@
 	inset-block-start: -40px;
 	inset-inline-start: -16px;
 	margin: 0 !important;
+
+	// The pin underneath takes the clicks and drags: MapKit selects and
+	// moves it, and the block follows.
+	pointer-events: none !important;
 	position: absolute !important;
 	width: 32px;
 
@@ -117,4 +120,9 @@
 .maps-block-apple-search-popover .components-popover__content {
 	padding: 8px;
 	width: 320px;
+}
+
+.maps-block-apple-marker-position-help {
+	color: var(--wpds-color-foreground-content-neutral-weak);
+	margin-block: 0 var(--wpds-dimension-gap-sm);
 }

@@ -38,6 +38,42 @@
 
 	class Padding {}
 
+	class Style {
+		constructor( options ) {
+			Object.assign( this, options );
+		}
+	}
+
+	class PlaceSelectionAccessory {}
+
+	const PointOfInterestCategory = { Museum: 'Museum', Park: 'Park' };
+
+	const PointOfInterestFilter = {
+		including: ( categories ) => ( { including: categories } ),
+	};
+
+	// A route is a straight line here; the real one follows the streets.
+	class Directions {
+		async route( { origin, destination, transportType } ) {
+			return {
+				routes: [
+					{
+						polyline: {
+							points: [ origin, destination ],
+							transportType,
+						},
+					},
+				],
+			};
+		}
+	}
+
+	Directions.Transport = {
+		Automobile: 'AUTOMOBILE',
+		Walking: 'WALKING',
+		Cycling: 'CYCLING',
+	};
+
 	class MarkerAnnotation extends EventTarget {
 		constructor( coordinate, options ) {
 			super();
@@ -58,6 +94,8 @@
 				element,
 				center: options.region.center,
 				annotations: [],
+				overlays: [],
+				fitted: 0,
 			} );
 			stub.maps.push( this );
 		}
@@ -81,7 +119,20 @@
 			this.rotation = rotation;
 		}
 
-		showItems() {}
+		addOverlay( overlay ) {
+			this.overlays.push( overlay );
+			return overlay;
+		}
+
+		removeOverlay( overlay ) {
+			this.overlays = this.overlays.filter(
+				( item ) => item !== overlay
+			);
+		}
+
+		showItems() {
+			this.fitted++;
+		}
 
 		convertCoordinateToPointOnPage() {
 			return new DOMPoint( 0, 0 );
@@ -120,10 +171,16 @@
 		Coordinate,
 		CoordinateRegion,
 		CoordinateSpan,
+		Directions,
 		Map,
+		MapFeatureType: { PointOfInterest: 'PointOfInterest' },
 		MarkerAnnotation,
 		Padding,
+		PlaceSelectionAccessory,
+		PointOfInterestCategory,
+		PointOfInterestFilter,
 		Search,
+		Style,
 		loadedLibraries: libraries.split( ',' ),
 		async load( names ) {
 			mapkit.loadedLibraries.push( ...[].concat( names ) );

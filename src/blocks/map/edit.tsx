@@ -15,12 +15,12 @@ import {
 } from '@wordpress/components';
 import { useRefEffect } from '@wordpress/compose';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { mapMarker, search } from '@wordpress/icons';
 import type { Map as AppleMap, Place } from 'apple-mapkit';
 
-import { longitudeDeltaToZoom } from '../../mapkit/runtime';
+import { longitudeDeltaToZoom, showRoute } from '../../mapkit/runtime';
 import { Connect } from './components/connect';
 import { Inspector } from './components/inspector';
 import { MapView } from './components/map-view';
@@ -54,9 +54,10 @@ export function BlockEdit( {
 		{ renderAppender: false }
 	);
 
-	const { isPreview, markerCount } = useSelect(
+	const { isPreview, markerCount, stops } = useSelect(
 		( select ) => {
-			const { getSettings, getBlockCount } = select( blockEditorStore );
+			const { getSettings, getBlockCount, getBlocks } =
+				select( blockEditorStore );
 
 			return {
 				// Inserter and pattern previews: a live map there would spend
@@ -64,6 +65,13 @@ export function BlockEdit( {
 				isPreview: !! ( getSettings() as { isPreviewMode?: boolean } )
 					.isPreviewMode,
 				markerCount: getBlockCount( clientId ),
+				// A string, so a route is only redrawn when a stop moved.
+				stops: JSON.stringify(
+					getBlocks( clientId ).map( ( block ) => [
+						block.attributes.latitude,
+						block.attributes.longitude,
+					] )
+				),
 			};
 		},
 		[ clientId ]
@@ -71,8 +79,21 @@ export function BlockEdit( {
 	const { insertBlock } = useDispatch( blockEditorStore );
 	const state = useMapKit( isPreview ? undefined : doc );
 
-	const { latitude, longitude } = attributes;
+	const { latitude, longitude, route, tintColor } = attributes;
 	const hasLocation = latitude !== undefined && longitude !== undefined;
+	const mapkit = state.status === 'ready' ? state.mapkit : undefined;
+
+	useEffect( () => {
+		if ( ! map || ! mapkit || ! route ) {
+			return;
+		}
+
+		const points = ( JSON.parse( stops ) as ( number | undefined )[][] )
+			.filter( ( stop ) => stop.every( Number.isFinite ) )
+			.map( ( [ lat, lng ] ) => ( { latitude: lat, longitude: lng } ) );
+
+		return showRoute( mapkit, map, points, { route, tintColor } );
+	}, [ map, mapkit, route, tintColor, stops ] );
 
 	if ( isPreview ) {
 		return (
@@ -97,7 +118,7 @@ export function BlockEdit( {
 		);
 	}
 
-	if ( state.status !== 'ready' ) {
+	if ( ! mapkit ) {
 		return (
 			<div { ...blockProps }>
 				<Connect
@@ -109,8 +130,6 @@ export function BlockEdit( {
 			</div>
 		);
 	}
-
-	const { mapkit } = state;
 
 	const addMarker = ( marker: Record< string, unknown >, select = true ) =>
 		insertBlock(
@@ -181,7 +200,7 @@ export function BlockEdit( {
 		);
 	}
 
-	const fitMarkers = () => {
+	const showAllMarkers = () => {
 		if ( ! map ) {
 			return;
 		}
@@ -257,7 +276,7 @@ export function BlockEdit( {
 								'Fit all markers',
 								'maps-block-apple'
 							) }
-							onClick={ fitMarkers }
+							onClick={ showAllMarkers }
 						/>
 					) }
 				</ToolbarGroup>
@@ -266,6 +285,9 @@ export function BlockEdit( {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				markerCount={ markerCount }
+				clientId={ clientId }
+				categories={ Object.keys( mapkit.PointOfInterestCategory ) }
+				onFitMarkers={ showAllMarkers }
 			/>
 			<div { ...blockProps }>
 				<MapView

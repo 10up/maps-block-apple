@@ -8,9 +8,11 @@ import type { Map as AppleMap, MapKit, MarkerAnnotation } from 'apple-mapkit';
 
 import { loadMapKit } from '../../mapkit/loader';
 import {
+	applyMapStyle,
 	createMarker,
 	getMapOptions,
 	getRegion,
+	showRoute,
 	type MapSettings,
 	type MarkerData,
 } from '../../mapkit/runtime';
@@ -87,6 +89,14 @@ async function createMap( block: HTMLElement, settings: MapSettings ) {
 		libraries.push( 'user-location' );
 	}
 
+	if ( settings.route ) {
+		libraries.push( 'services', 'overlays' );
+	}
+
+	if ( settings.selectablePlaces ) {
+		libraries.push( 'services' );
+	}
+
 	const mapkit = await loadMapKit( block.ownerDocument, getToken, libraries );
 	const map = new mapkit.Map( element, {
 		...getMapOptions( settings ),
@@ -94,12 +104,24 @@ async function createMap( block: HTMLElement, settings: MapSettings ) {
 		rotation: settings.rotation,
 	} );
 
+	applyMapStyle( mapkit, map, settings );
+
+	// Lets visitors select the places Apple shows on the map and read about them.
+	if ( settings.selectablePlaces && settings.showsPointsOfInterest ) {
+		map.selectableMapFeatures = [ mapkit.MapFeatureType.PointOfInterest ];
+		map.selectableMapFeatureSelectionAccessory =
+			new mapkit.PlaceSelectionAccessory();
+	}
+
+	const markers: MarkerData[] = [];
+
 	block
 		.querySelectorAll< HTMLElement >( '[data-marker]' )
 		.forEach( ( item ) => {
 			const marker: MarkerData = JSON.parse(
 				item.dataset.marker ?? '{}'
 			);
+			markers.push( marker );
 			const annotation = createMarker( mapkit, marker, settings );
 
 			if ( marker.placeId ) {
@@ -114,6 +136,19 @@ async function createMap( block: HTMLElement, settings: MapSettings ) {
 
 			map.addAnnotation( annotation );
 		} );
+
+	// The saved position suits the width the map was edited at. Fitting
+	// keeps every marker in view on narrower and wider screens too.
+	if ( settings.fitMarkers && markers.length > 1 ) {
+		map.showItems( map.annotations, {
+			animate: false,
+			padding: new mapkit.Padding( 80, 60, 60, 60 ),
+		} );
+	}
+
+	if ( settings.route && markers.length > 1 ) {
+		showRoute( mapkit, map, markers, settings );
+	}
 
 	if ( settings.showsLookAround ) {
 		showLookAround( mapkit, block, settings );
