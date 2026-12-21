@@ -42,6 +42,5 @@ jobs:
           conflict-label: needs:refresh
           reviewers: |
             team:open-source-practice
-            team:open-source-practice
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
