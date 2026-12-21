@@ -10,6 +10,8 @@ namespace tenup\Maps_Block_Apple;
 add_action( 'init', __NAMESPACE__ . '\register_block_assets' );
 /**
  * Register block assets
+ *
+ * @return void
  */
 function register_block_assets() {
 
@@ -26,7 +28,7 @@ function register_block_assets() {
 	/**
 	 * Mapkit Library
 	 */
-	wp_register_script( 'apple-mapkit-js', 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js', array(), 5, false );
+	wp_register_script( 'apple-mapkit-js', 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js', array(), '5', false );
 
 	/**
 	 * Admin Settings Script
@@ -83,6 +85,8 @@ add_action( 'enqueue_block_assets', __NAMESPACE__ . '\load_apple_map_script_in_i
  * This is required to ensure that the mapkit js script gets properly loaded inside the editor iframe.
  * It needs to be inside the iframe so the element we want to render the Map in is in the same window
  * as the mapkit script. Otherwise mapkit will throw an error saying it cannot find the element.
+ *
+ * @return void
  */
 function load_apple_map_script_in_iframe() {
 	if ( ! is_admin() ) {
@@ -95,6 +99,8 @@ function load_apple_map_script_in_iframe() {
 add_action( 'init', __NAMESPACE__ . '\set_script_translations' );
 /**
  * Load translations.
+ *
+ * @return void
  */
 function set_script_translations() {
 	wp_set_script_translations( 'maps-block-apple-block', 'maps-block-apple' );

@@ -34,6 +34,8 @@ if ( ! $maps_block_apple_environment_ok ) {
 
 /**
  * Add options
+ *
+ * @return void
  */
 function add_options() {
 	add_option( 'maps_block_apple_team_id' );
