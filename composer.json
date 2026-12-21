@@ -26,7 +26,12 @@
     "automattic/vipwpcs": "^3.1",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
     "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.3.5",
+    "phpstan/phpstan-deprecation-rules": "^2.0.7",
+    "phpstan/phpstan-phpunit": "^2.1.7",
     "phpunit/phpunit": "^9.6@stable",
+    "szepeviktor/phpstan-wordpress": "^2.0.5",
     "wp-coding-standards/wpcs": "^3.4",
     "wp-phpunit/wp-phpunit": "^7.1@stable",
     "yoast/phpunit-polyfills": "^4.0@stable"
@@ -34,6 +39,7 @@
   "scripts": {
     "format": "phpcbf --standard=phpcs.xml.dist",
     "lint": "phpcs --standard=phpcs.xml.dist",
+    "phpstan": "phpstan analyse --memory-limit=2G",
     "post-install-cmd": [
       "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
     ],
@@ -44,7 +50,8 @@
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
-      "composer/installers": true
+      "composer/installers": true,
+      "phpstan/extension-installer": true
     },
     "platform": {
       "php": "8.2"
