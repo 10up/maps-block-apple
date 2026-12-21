@@ -47,5 +47,3 @@ jobs:
         with:
           build-dir: plugin-package/${{ github.event.repository.name }}
           slug: maps-block-apple
-          # 10up-lib/ is the 10up/wp-compat-validation-tool Composer library, checked in its own repo.
-          exclude-directories: 10up-lib
