@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5f729cc8ca2ccaf2d41a7032a8282bed",
+    "content-hash": "c3e253074aa2137de07de85db016f947",
     "packages": [
         {
             "name": "10up/wp-compat-validation-tool",
@@ -3170,10 +3170,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "10up/wp-compat-validation-tool": 20,
-        "phpunit/phpunit": 0,
-        "wp-phpunit/wp-phpunit": 0,
-        "yoast/phpunit-polyfills": 0
+        "10up/wp-compat-validation-tool": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
