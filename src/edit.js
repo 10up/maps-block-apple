@@ -5,7 +5,12 @@ import {
 	ToolbarButton,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { useEffect, useState, memo } from '@wordpress/element';
+import {
+	createInterpolateElement,
+	useEffect,
+	useState,
+	memo,
+} from '@wordpress/element';
 import { useRefEffect, useDebounce } from '@wordpress/compose';
 import {
 	BlockControls,
@@ -264,21 +269,22 @@ export default function MapsBlockAppleEdit( props ) {
 							) }
 						>
 							<div style={ { marginBottom: '1em' } }>
-								{ __(
-									'In order to include an Apple Map on your website you need to confirm your MapKit credentials below. Here is documentation on how to get those credentials:',
-									'maps-block-apple'
-								) }
-								{ ' ' /* Whitespace between text */ }
-								<a
-									href="https://developer.apple.com/documentation/mapkitjs/setting_up_mapkit_js"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{ __(
-										'Instructions for creating your MapKit credentials.',
+								{ createInterpolateElement(
+									__(
+										'In order to include an Apple Map on your website you need to confirm your MapKit credentials below. Here is documentation on how to get those credentials: <a>Instructions for creating your MapKit credentials.</a>',
 										'maps-block-apple'
-									) }
-								</a>
+									),
+									{
+										a: (
+											// eslint-disable-next-line jsx-a11y/anchor-has-content -- createInterpolateElement fills in the link text.
+											<a
+												href="https://developer.apple.com/documentation/mapkitjs/setting_up_mapkit_js"
+												target="_blank"
+												rel="noopener noreferrer"
+											/>
+										),
+									}
+								) }
 							</div>
 							<EditAuthForm />
 						</IsAdmin>
