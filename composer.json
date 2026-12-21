@@ -12,14 +12,28 @@
       "role": "Developer"
     }
   ],
+  "repositories": [
+    {
+      "type": "git",
+      "url": "https://github.com/10up/wp-compat-validation-tool.git"
+    }
+  ],
   "require": {
     "php": ">=8.2",
     "10up/wp-compat-validation-tool": "dev-trunk"
   },
+  "require-dev": {
+    "automattic/vipwpcs": "^3.1",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
+    "phpunit/phpunit": "^9.6@stable",
+    "wp-coding-standards/wpcs": "^3.4",
+    "wp-phpunit/wp-phpunit": "^7.1@stable",
+    "yoast/phpunit-polyfills": "^4.0@stable"
+  },
   "scripts": {
-    "lint": "./vendor/bin/phpcs",
-    "lint-fix": "./vendor/bin/phpcbf --extensions=php .",
-    "phpcs:compat": "vendor/bin/phpcs maps-block-apple.php includes/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-",
+    "format": "phpcbf --standard=phpcs.xml.dist",
+    "lint": "phpcs --standard=phpcs.xml.dist",
     "post-install-cmd": [
       "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
     ],
@@ -27,28 +41,22 @@
       "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
     ]
   },
-  "minimum-stability": "dev",
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "composer/installers": true
+    },
+    "platform": {
+      "php": "8.2"
     }
   },
-  "repositories": [
-    {
-      "type": "git",
-      "url": "https://github.com/10up/wp-compat-validation-tool.git"
-    }
-  ],
   "extra": {
     "installer-paths": {
-      "./{$name}/": ["10up/wp-compat-validation-tool"]
+      "./{$name}/": [
+        "10up/wp-compat-validation-tool"
+      ]
     }
   },
-  "require-dev": {
-    "10up/phpcs-composer": "dev-trunk",
-    "phpunit/phpunit": "^9.6@stable",
-    "yoast/phpunit-polyfills": "^4.0@stable",
-    "wp-phpunit/wp-phpunit": "^7.1@stable"
-  }
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }
