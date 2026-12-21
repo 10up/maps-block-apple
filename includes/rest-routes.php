@@ -11,6 +11,10 @@ use WP_Error;
 use WP_REST_Response;
 use function tenup\Maps_Block_Apple\Settings\get_setting;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 define( 'MAPS_BLOCK_APPLE_VERSION_REST_NAMESPACE', 'MapsBlockApple/v1' );
 
 

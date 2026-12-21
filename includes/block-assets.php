@@ -7,6 +7,10 @@
 
 namespace tenup\Maps_Block_Apple;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action( 'init', __NAMESPACE__ . '\register_block_assets' );
 /**
  * Register block assets

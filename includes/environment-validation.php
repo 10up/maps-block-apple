@@ -10,6 +10,10 @@ namespace tenup\Maps_Block_Apple;
 
 use TenUP_Maps_Block_Apple_Environment_Validation_Tools\Validator;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! is_readable( __DIR__ . '/../10up-lib/wp-compat-validation-tool/src/Validator.php' ) ) {
 	return false;
 }

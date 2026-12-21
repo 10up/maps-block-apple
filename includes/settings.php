@@ -7,6 +7,10 @@
 
 namespace tenup\Maps_Block_Apple\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Setup settings
  *

@@ -17,6 +17,10 @@
 
 namespace tenup\Maps_Block_Apple;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Useful global constants.
 define( 'MAPS_BLOCK_APPLE_VERSION', '1.1.6' );
 define( 'MAPS_BLOCK_APPLE_URL', plugin_dir_url( __FILE__ ) );
