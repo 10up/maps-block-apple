@@ -18,10 +18,7 @@ import path from 'node:path';
 /**
  * WordPress dependencies
  */
-import {
-	test as base,
-	expect,
-} from '@wordpress/e2e-test-utils-playwright';
+import { test as base, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 
 const MAPKIT_URL = 'https://cdn.apple-mapkit.com/';

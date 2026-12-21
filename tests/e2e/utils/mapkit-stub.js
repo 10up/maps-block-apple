@@ -97,7 +97,8 @@
 				stub.tokens.push( token );
 
 				const accepted =
-					typeof token === 'string' && token.split( '.' ).length === 3;
+					typeof token === 'string' &&
+					token.split( '.' ).length === 3;
 				const event = new Event(
 					accepted ? 'configuration-change' : 'error'
 				);

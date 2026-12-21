@@ -40,7 +40,7 @@ test.describe( 'Saved Apple Maps block content', () => {
 							name,
 							isValid,
 							attributes,
-					  } ) )
+						} ) )
 					: false;
 			} );
 
