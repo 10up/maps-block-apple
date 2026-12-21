@@ -1,4 +1,11 @@
 /**
+ * Playwright config for the E2E suite.
+ *
+ * Extends the `@wordpress/scripts` base config and runs against the test env
+ * (.wp-env.test.json, port 8889).
+ */
+
+/**
  * External dependencies
  */
 import { fileURLToPath } from 'url';
