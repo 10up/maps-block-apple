@@ -5,8 +5,6 @@
 /artifacts
 /node_modules
 /release
-/src
-/vendor
 /tests
 
 # Files
@@ -21,5 +19,14 @@ eslint.config.mjs
 LICENSE.md
 package-lock.json
 package.json
+phpcs.xml.dist
+phpstan.neon.dist
 phpunit.xml.dist
 README.md
+webpack.config.js
+
+# Plugin-specific: the JS and SCSS sources (the build writes build/), Composer's vendor/
+# (10up-lib/ ships instead), and the compat library's install script.
+/src
+/vendor
+/10up-lib/wp-compat-validation-tool/replace-namespace.sh

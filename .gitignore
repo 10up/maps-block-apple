@@ -1,38 +1,28 @@
-node_modules
-bower_components
-release
-build
-vendor
-phpunit.xml
-.idea
+# Dependencies (10up-lib/ is installed by Composer)
+/node_modules/
+/vendor/
+/10up-lib/
 
-# Editors
-*.esproj
-*.tmproj
-*.tmproject
-tmtags
-.*.sw[a-z]
-*.un~
-Session.vim
-*.swp
+# Build output
+/build/
 
-# Mac OSX
-.DS_Store
-._*
-.Spotlight-V100
-.Trashes
+# Release packages
+/release/
+/maps-block-apple.zip
 
-# Windows
-Thumbs.db
-Desktop.ini
+# Test output
+/artifacts/
+/tests/_output/*
+!/tests/_output/.gitkeep
+.phpunit.result.cache
 
-##
-*.p8
-.env
-
+# Local overrides
 .wp-env.override.json
 .wp-env.test.override.json
-/artifacts
-tests/.phpunit.result.cache
 
-10up-lib/
+# OS files
+.DS_Store
+
+# MapKit private keys and local secrets
+*.p8
+.env
