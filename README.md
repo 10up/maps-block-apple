@@ -16,8 +16,6 @@ This plugin integrates Apple's [MapKit JS](https://developer.apple.com/maps/mapk
 
 ## Requirements
 
-* PHP 8.2+
-* [WordPress](http://wordpress.org/) 7.0+
 * Due to the requirements applied by Apple to use Apple Maps ([MapkitJS](https://developer.apple.com/maps/mapkitjs/)), Apple Maps for WordPress requires an [Apple Developer](https://developer.apple.com/) [account](https://developer.apple.com/account/) and enrollment within the [Apple Developer Program](https://developer.apple.com/programs/).
 
 ## Installation
