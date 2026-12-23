@@ -17,6 +17,10 @@
 
 namespace tenup\Maps_Block_Apple;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Useful global constants.
 define( 'MAPS_BLOCK_APPLE_VERSION', '1.1.6' );
 define( 'MAPS_BLOCK_APPLE_URL', plugin_dir_url( __FILE__ ) );
@@ -26,14 +30,16 @@ define( 'MAPS_BLOCK_APPLE_BASENAME', plugin_basename( __FILE__ ) );
 
 
 // Validate Environment.
-$is_environment_satisfy = require MAPS_BLOCK_APPLE_INC . 'environment-validation.php';
-if ( ! $is_environment_satisfy ) {
+$maps_block_apple_environment_ok = require __DIR__ . '/includes/environment-validation.php';
+if ( ! $maps_block_apple_environment_ok ) {
 	return;
 }
 
 
 /**
  * Add options
+ *
+ * @return void
  */
 function add_options() {
 	add_option( 'maps_block_apple_team_id' );
@@ -42,9 +48,9 @@ function add_options() {
 }
 add_action( 'init', __NAMESPACE__ . '\add_options' );
 
-require_once MAPS_BLOCK_APPLE_INC . 'block-assets.php';
-require_once MAPS_BLOCK_APPLE_INC . 'rest-routes.php';
-require_once MAPS_BLOCK_APPLE_INC . 'settings.php';
+require_once __DIR__ . '/includes/block-assets.php';
+require_once __DIR__ . '/includes/rest-routes.php';
+require_once __DIR__ . '/includes/settings.php';
 
 // Initialize the settings page.
 Settings\setup();

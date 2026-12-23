@@ -11,12 +11,18 @@ use WP_Error;
 use WP_REST_Response;
 use function tenup\Maps_Block_Apple\Settings\get_setting;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 define( 'MAPS_BLOCK_APPLE_VERSION_REST_NAMESPACE', 'MapsBlockApple/v1' );
 
 
 add_action( 'rest_api_init', __NAMESPACE__ . '\add_endpoints' );
 /**
  * Add custom rest endpoints
+ *
+ * @return void
  */
 function add_endpoints() {
 
@@ -36,8 +42,8 @@ function add_endpoints() {
 /**
  * Encode String.
  *
- * @param [string] $unencoded_string String to be encoded.
- * @return [string]
+ * @param string $unencoded_string String to be encoded.
+ * @return string
  */
 function encode( $unencoded_string ) {
 	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- required for JWT.
@@ -48,7 +54,7 @@ function encode( $unencoded_string ) {
 /**
  * MapKit get JWT.
  *
- * @return [WP_REST_Response]
+ * @return WP_REST_Response|WP_Error
  */
 function get_jwt() {
 	$private_key = get_setting( 'private_key' );
@@ -116,6 +122,7 @@ function get_jwt() {
  * Get the Fully Qualified Domain Name from the URL.
  *
  * @param string $url URL.
+ * @return string
  */
 function get_fqdn_from_url( $url ) {
 	$parsed_url = wp_parse_url( $url );

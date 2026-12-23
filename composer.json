@@ -12,43 +12,58 @@
       "role": "Developer"
     }
   ],
-  "require": {
-    "php": ">=8.2",
-    "10up/wp-compat-validation-tool": "dev-trunk"
-  },
-  "scripts": {
-    "lint": "./vendor/bin/phpcs",
-    "lint-fix": "./vendor/bin/phpcbf --extensions=php .",
-    "phpcs:compat": "vendor/bin/phpcs maps-block-apple.php includes/ -p --standard=PHPCompatibilityWP --extensions=php --runtime-set testVersion 8.2-",
-    "post-install-cmd": [
-      "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
-    ],
-    "post-update-cmd": [
-      "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools"
-    ]
-  },
-  "minimum-stability": "dev",
-  "config": {
-    "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true,
-      "composer/installers": true
-    }
-  },
   "repositories": [
     {
       "type": "git",
       "url": "https://github.com/10up/wp-compat-validation-tool.git"
     }
   ],
-  "extra": {
-    "installer-paths": {
-      "./{$name}/": ["10up/wp-compat-validation-tool"]
-    }
+  "require": {
+    "php": ">=8.2",
+    "10up/wp-compat-validation-tool": "dev-trunk"
   },
   "require-dev": {
-    "10up/phpcs-composer": "dev-trunk",
-    "phpunit/phpunit": "^9.6@stable",
-    "yoast/phpunit-polyfills": "^4.0@stable",
-    "wp-phpunit/wp-phpunit": "^7.1@stable"
-  }
+    "automattic/vipwpcs": "^3.1",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+    "phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha3",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.3.5",
+    "phpstan/phpstan-deprecation-rules": "^2.0.7",
+    "phpstan/phpstan-phpunit": "^2.1.7",
+    "phpunit/phpunit": "^9.6",
+    "szepeviktor/phpstan-wordpress": "^2.0.5",
+    "wp-coding-standards/wpcs": "^3.4",
+    "wp-phpunit/wp-phpunit": "^7.2",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "scripts": {
+    "format": "phpcbf --standard=phpcs.xml.dist",
+    "lint": "phpcs --standard=phpcs.xml.dist",
+    "phpstan": "phpstan analyse --memory-limit=2G",
+    "post-install-cmd": [
+      "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools maps-block-apple"
+    ],
+    "post-update-cmd": [
+      "./10up-lib/wp-compat-validation-tool/replace-namespace.sh TenUP_Maps_Block_Apple_Environment_Validation_Tools maps-block-apple"
+    ]
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "composer/installers": true,
+      "phpstan/extension-installer": true
+    },
+    "platform": {
+      "php": "8.2"
+    }
+  },
+  "extra": {
+    "installer-paths": {
+      "./{$name}/": [
+        "10up/wp-compat-validation-tool"
+      ]
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }

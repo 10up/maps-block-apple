@@ -1,0 +1,36 @@
+parameters:
+		# Rules
+		treatPhpDocTypesAsCertain: false
+		inferPrivatePropertyTypeFromConstructor: true
+		checkExplicitMixedMissingReturn: true
+		checkFunctionNameCase: true
+		checkInternalClassCaseSensitivity: true
+		checkTooWideReturnTypesInProtectedAndPublicMethods: true
+		polluteScopeWithAlwaysIterableForeach: false
+		polluteScopeWithLoopInitialAssignments: false
+		reportAlwaysTrueInLastCondition: true
+		reportStaticMethodSignatures: true
+		reportWrongPhpDocTypeInVarTag: true
+
+		# Configuration
+		level: 6
+		phpVersion:
+			min: 80200
+			max: 80500
+		tmpDir: tests/_output/phpstan
+		bootstrapFiles:
+				- maps-block-apple.php
+		# The bootstrap runs the main file against the WordPress stubs, where plugin_dir_url() returns null.
+		dynamicConstantNames:
+			MAPS_BLOCK_APPLE_URL: string
+		paths:
+				- maps-block-apple.php
+				- uninstall.php
+				- includes/
+		excludePaths:
+			analyse:
+				- tests/
+				- vendor/
+				- 10up-lib/
+			analyseAndScan:
+				- node_modules (?)

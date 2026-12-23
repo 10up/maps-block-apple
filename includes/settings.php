@@ -7,10 +7,16 @@
 
 namespace tenup\Maps_Block_Apple\Settings;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Setup settings
  *
  * @since 1.0.0
+ *
+ * @return void
  */
 function setup() {
 	$n = function ( $function_name ) {
@@ -39,6 +45,8 @@ function get_setting( $setting ) {
  * Register settings for options table
  *
  * @since  1.0
+ *
+ * @return void
  */
 function register_settings() {
 	register_setting(
@@ -71,9 +79,9 @@ function register_settings() {
 /**
  * Add the settings panel to the plugin page
  *
- * @param array $links the links for the plugin.
+ * @param array<string, string> $links the links for the plugin.
  *
- * @return array
+ * @return array<string, string>
  */
 function plugin_filter_action_links( $links ) {
 	$links['settings'] = sprintf( '<a href="%s"> %s </a>', esc_url( admin_url( 'options-general.php?page=block-for-apple-maps' ) ), __( 'Settings', 'maps-block-apple' ) );
@@ -85,6 +93,8 @@ function plugin_filter_action_links( $links ) {
  * Output setting menu option
  *
  * @since  1.0
+ *
+ * @return void
  */
 function admin_menu() {
 	add_options_page(
@@ -100,6 +110,8 @@ function admin_menu() {
  * Output setting screen
  *
  * @since  1.0
+ *
+ * @return void
  */
 function settings_screen() {
 	?>
@@ -141,6 +153,8 @@ function settings_screen() {
  *
  * @param string $screen_id The id of the admin screen being viewed.
  * @since 1.0.0
+ *
+ * @return void
  */
 function enqueue_settings_assets( $screen_id ) {
 	if ( ! $screen_id || 'settings_page_block-for-apple-maps' !== $screen_id ) {
@@ -155,6 +169,8 @@ function enqueue_settings_assets( $screen_id ) {
  * Register setting fields and sections
  *
  * @since  1.0.0
+ *
+ * @return void
  */
 function setup_fields_sections() {
 
@@ -168,7 +184,7 @@ function setup_fields_sections() {
 	add_settings_section(
 		'maps-block-apple-crendentials',
 		'',
-		'',
+		'__return_false',
 		'mapsblockapple'
 	);
 
@@ -209,6 +225,8 @@ function setup_fields_sections() {
  * Display instructions for setting fields and sections
  *
  * @since  1.0.0
+ *
+ * @return void
  */
 function render_instructions() {
 	?>
@@ -236,19 +254,23 @@ function render_instructions() {
 
 /**
  * Render the Private Key field.
+ *
+ * @return void
  */
 function render_private_key_field() {
 	$key  = 'private_key';
 	$name = "maps_block_apple[$key]";
 	?>
 	<div id="authkey-container">
-		<textarea name="<?php echo esc_attr( $name ); ?>" class="large-text" rows="10" id="token-gen-authkey" placeholder="<?php esc_html_e( 'paste your Private Key here' ); ?>"><?php echo esc_attr( get_setting( $key ) ); ?></textarea>
+		<textarea name="<?php echo esc_attr( $name ); ?>" class="large-text" rows="10" id="token-gen-authkey" placeholder="<?php esc_attr_e( 'paste your Private Key here', 'maps-block-apple' ); ?>"><?php echo esc_textarea( get_setting( $key ) ); ?></textarea>
 	</div>
 	<?php
 }
 
 /**
  * Render the Developer Team ID field.
+ *
+ * @return void
  */
 function render_team_id_field() {
 	$settings = get_option( 'amfwp_settings' );
@@ -256,12 +278,14 @@ function render_team_id_field() {
 	$key      = 'team_id';
 	$name     = "maps_block_apple[$key]";
 	?>
-	<input type="text" name="<?php echo esc_attr( $name ); ?>" class="large-text" id="token-gen-iss" placeholder="<?php esc_html_e( 'paste your 10 characters Team ID here ', 'maps-block-apple' ); ?>" value="<?php echo esc_attr( get_setting( $key ) ); ?>"/>
+	<input type="text" name="<?php echo esc_attr( $name ); ?>" class="large-text" id="token-gen-iss" placeholder="<?php esc_attr_e( 'paste your 10 characters Team ID here ', 'maps-block-apple' ); ?>" value="<?php echo esc_attr( get_setting( $key ) ); ?>"/>
 	<?php
 }
 
 /**
  * Render the Key ID field.
+ *
+ * @return void
  */
 function render_key_id_field() {
 	$settings = get_option( 'amfwp_settings' );
@@ -269,12 +293,14 @@ function render_key_id_field() {
 	$key      = 'key_id';
 	$name     = "maps_block_apple[$key]";
 	?>
-	<input type="text" name="<?php echo esc_attr( $name ); ?>"class="large-text" id="token-gen-kid" placeholder="<?php esc_html_e( 'paste your 10 characters Key ID here', 'maps-block-apple' ); ?>" value="<?php echo esc_attr( get_setting( $key ) ); ?>"/>
+	<input type="text" name="<?php echo esc_attr( $name ); ?>"class="large-text" id="token-gen-kid" placeholder="<?php esc_attr_e( 'paste your 10 characters Key ID here', 'maps-block-apple' ); ?>" value="<?php echo esc_attr( get_setting( $key ) ); ?>"/>
 	<?php
 }
 
 /**
  * Render the credential status.
+ *
+ * @return void
  */
 function render_credential_status() {
 	?>
@@ -288,9 +314,9 @@ function render_credential_status() {
 /**
  * Sanitize settings for DB
  *
- * @param array $settings The array of setting to sanitize.
+ * @param array<string, string> $settings The array of setting to sanitize.
  *
- * @return array
+ * @return array<string, string>
  * @since  1.0
  */
 function sanitize_settings( $settings ) {
